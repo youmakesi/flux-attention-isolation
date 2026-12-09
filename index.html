@@ -24,11 +24,13 @@
               <li>Type your subject in Prompt S — one clear sentence.</li>
               <li>Set Injector Strength N — start at 3, raise for stronger separation.</li>
               <li>Optional: add atmosphere in Wrap-up M or tap a preset. Empty M keeps single-ended padding.</li>
+              <li>Pick Engine: Flux.1 (Schnell) is free on Perchance, Flux.1 (Dev) uses your HF token on both hosts.</li>
               <li>Pick Aspect and Amount, then hit Generate Artwork.</li>
               <li>Remix the seam: erase a few delimiter chars to blend, type them back to isolate, then generate again.</li>
               <li>Keep Total at or under 512 in the Debug Inspector.</li>
               <li>Save a keeper with Save to Quick — one click on its tile reloads that exact setup and generates again.</li>
               <li>Tap a tile's gear to rename it, set its colors, edit its saved prompt, or Backup / Restore / Copy Prompt / Delete it.</li>
+              <li>On static copies without a token you get a Perchance notice plus Copy Final Prompt; picking Dev opens the token box with your cursor in it — save an HF token to generate Dev here. Tap ? or the How to get link for token steps.</li>
             </ol>
           </div>
           <div class="theory-head">Theorem of Dual Encoder Asymmetric Attention Isolation</div>
@@ -39,9 +41,12 @@
           <div class="theory-head">Cross Attention Seam Mixing and Character Ablation</div>
           <p>Joining two separate prompts around the delimiter turns the middle seam into a live latent space mixer. Incrementally adding or stripping characters at the seam perturbs T5 positional encodings, blending both concepts together or isolating them on demand. Deleting character by character re-cuts subword tokenization boundaries, unlocking denser textures and detail passages beyond standard Flux defaults.</p>
           <p class="theory-use">Try it: generate once, then erase a few seam characters and generate again to ablate toward raw texture, or type a few characters back in to mix the wrap-up concept forward.</p>
-          <div class="theory-head">Fork Changes — Final Iteration</div>
+         <div class="theory-head">Fork Changes — Final Iteration</div>
           <p>Copy Prompt copies the pure built prompt only (S + delimiter + M, no headers, no JSON), so it pastes cleanly into any image tool with no Perchance curly-brace errors. Backup still saves the full profile (name, colors, S / N / M, aspect, amount, edited-prompt override) as a downloadable text file for Restore. Restore accepts a Backup file or text, or a plain prompt paste — plain text becomes that button's prompt override and keeps its other settings.</p>
           <p class="theory-use">Use it: Copy Prompt to reuse art elsewhere; Backup to archive or share a style; Restore to load either format back into a tile.</p>
+          <div class="theory-head">Static Copies and Optional HF Token</div>
+          <p>Engine routing: Flux.1 (Schnell) runs free on Perchance with no key. Pick Flux.1 (Dev) in the Engine dropdown on either host to use your Hugging Face token instead. Static copies stay idle on load with no spinner. Without a saved token the image stage shows a Perchance notice with a link that opens the live generator in a new tab, while Generate copies the built prompt. Picking free Schnell on a static copy shows that Perchance link too, since Schnell only runs on Perchance. The token box has a ? pip and a How to get link with 2026 steps; the token stays only in this browser.</p>
+          <p class="theory-use">Use it: Schnell for free, Dev with a token for higher fidelity, same Aspect and Amount controls for both.</p>
         </div>
 
         <label class="fld-label small" for="slashLevel">Injector Strength (/\ count):</label>
@@ -82,11 +87,15 @@
           <option value="768x512">Aspect 768x512 Landscape</option>
           <option value="768x768">Aspect 768x768 Large</option>
         </select>
-        <select id="amountPreset">
-          <option value="1" selected>Amount 1 image (default)</option>
-          <option value="2">Amount 2 images</option>
-          <option value="3">Amount 3 images</option>
-          <option value="4">Amount 4 images</option>
+       <select id="amountPreset">
+         <option value="1" selected>Amount 1 image (default)</option>
+         <option value="2">Amount 2 images</option>
+         <option value="3">Amount 3 images</option>
+         <option value="4">Amount 4 images</option>
+       </select>
+        <select id="modelPreset">
+          <option value="schnell" selected>Engine Flux.1 (Schnell) Perchance Free (default)</option>
+          <option value="dev">Engine Flux.1 (Dev) HF BYOK</option>
         </select>
       </div>
       <textarea id="wrapUpPrompt" class="prompt-box wrap-box" rows="2" placeholder="Optional atmosphere / wrap up descriptors..."></textarea>
@@ -98,6 +107,27 @@
 
       <button id="generateBtn" class="gen-btn">Generate Artwork</button>
 
+      <details id="hfDetails" class="hf-details" hidden>
+        <summary>HF Token for Flux.1 (Dev) (optional)</summary>
+        <p class="hf-help">Paste a Hugging Face token to enable direct Dev generation here via FLUX.1-dev. Stored only in this browser.</p>
+        <div class="hf-row">
+          <input id="hfTokenInput" class="form-input" type="text" name="hf-token-entry" placeholder="hf_..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" />
+          <button id="hfSaveBtn" type="button" class="hf-btn">Save</button>
+          <button id="hfHelpPip" type="button" class="hf-pip" aria-label="How to get a token">?</button>
+        </div>
+        <a href="#" id="hfHelpLink" class="hf-help-link">How to get a free Hugging Face token ▸</a>
+        <div id="hfHelpCard" class="hf-help-card" hidden>
+          <div class="hf-help-title">Get a free token in 2026</div>
+          <ol>
+            <li>Sign up or log in at huggingface.co (verify your email so the New token button unlocks).</li>
+            <li>Open huggingface.co/settings/tokens and click Create new token.</li>
+            <li>Choose the Fine-grained token type (not Read) and check Make calls to Inference Providers under Inference permissions.</li>
+            <li>Name it (e.g. flux-injector), click Create token, copy the hf_... key immediately, and paste it into the box above (saved locally in your browser localStorage only; never sent anywhere except router.huggingface.co).</li>
+          </ol>
+          <a class="hf-btn hf-open-btn" href="https://huggingface.co/settings/tokens" rel="noopener noreferrer" target="_blank">Open HF token settings</a>
+        </div>
+        <span id="hfStatus" class="hf-status"></span>
+      </details>
       <div id="quickGrid" class="quick-grid">
         <div class="quick-slot no-edit"><button id="quickSaveBtn" type="button" class="quick-btn">📌 Save<br>to Quick</button></div>
         <div id="quickWipeTile" class="quick-slot no-edit"><button id="quickWipeBtn" type="button" class="quick-btn quick-danger">🚫 Delete<br>History</button></div>
@@ -140,12 +170,17 @@
 
     <!-- RIGHT -->
     <div class="col-right">
-      <div class="img-frame">
-        <div id="imgBadge" class="img-badge">Flux.1 (Dev) + 200x /\ Injector</div>
-        <div id="imgPlaceholder" class="img-placeholder"><span>Your artwork will appear here.<br />Set strength, then hit Generate.</span></div>
-        <img id="outputImg" hidden alt="generated artwork" />
-        <div id="imgLoading" class="img-loading" hidden><span class="spinner"></span><span id="imgLoadingText">Generating… (10–40s)</span></div>
-      </div>
+     <div class="img-frame">
+       <div id="imgBadge" class="img-badge">Flux.1 (Dev) + 200x /\ Injector</div>
+       <div id="imgPlaceholder" class="img-placeholder"><span>Your artwork will appear here.<br />Set strength, then hit Generate.</span></div>
+       <img id="outputImg" hidden alt="generated artwork" />
+       <div id="imgLoading" class="img-loading" hidden><span class="spinner"></span><span id="imgLoadingText">Generating… (10–40s)</span></div>
+       <div id="staticNotice" class="static-notice" hidden>
+          <p class="static-title">Static preview — free Flux.1 (Schnell) on Perchance</p>
+          <p class="static-text">No token saved. Get free zero-key Schnell rendering on Perchance, or copy the prompt, or save an HF token for Dev here.</p>
+          <a id="perchanceLink" class="static-link" href="https://perchance.org/padded-art-injection" rel="noopener noreferrer" target="_blank">Open live generator</a>
+       </div>
+     </div>
       <div id="imgStrip" class="img-strip" hidden></div>
       <div class="debug-bar">
         <div class="debug-title">Prompt Debug Inspector</div>
@@ -171,7 +206,7 @@
       <a class="foot-btn" href="https://poe.com/youmakeai" style="padding:8px 12px;font-size:12px;" rel="noopener noreferrer" target="_blank">WWW•YOUMAKE•SI</a>
     </div><br>
     <hr><br>
-    <a class="foot-btn" href="https://poe.com/Corporate-Coder" style="padding:12px 20px;font-size:12px;" rel="noopener noreferrer" target="_blank">\[ Corporate Coder \]</a>
+    <a class="foot-btn" href="https://poe.com/Corporate-Coder" style="padding:12px 20px;font-size:12px;" rel="noopener noreferrer" target="_blank">( Corporate Coder )</a>
     <br><br>
     <strong>Not Getting The AI Art You Wanted?</strong><br>
     Try the Prompt support on our <a href="https://poe.com/youmakeai" rel="noopener noreferrer" target="_blank"><strong><u>POE</u></strong></a>
@@ -248,7 +283,7 @@
   #injectorApp .wrap-box { min-height: 52px; }
   #injectorApp .final-preview .tail { color: #fbbf24; }
   #injectorApp .bound-warn { margin-top: 8px; font-size: .74em; line-height: 1.45; color: #fca5a5; background: rgba(127,29,29,.35); border: 1px solid #7f1d1d; border-radius: 6px; padding: 6px 10px; }
-  #injectorApp input[type="range"] { width: 100%; accent-color: #6366f1; margin: 4px 0 2px; }
+  #injectorApp #slashLevel { width: 100%; accent-color: #6366f1; margin: 4px 0 2px; }
   #injectorApp .ticks { position: relative; height: 16px; margin: 0 8px; padding: 0; font-size: .72em; color: #94a3b8; }
   #injectorApp .ticks span { position: absolute; top: 0; transform: translateX(-50%); }
   #injectorApp .ticks span:nth-child(1) { left: 0%; }
@@ -297,7 +332,6 @@
   #injectorApp .quick-danger:disabled { opacity: .45; cursor: not-allowed; }
   #injectorApp .quick-msg { margin-top: 8px; font-size: .78em; line-height: 1.45; color: #7dd3fc; }
   #injectorApp .quick-edit { margin-top: 8px; background: #0f2438; border: 1px solid #14b8a6; border-radius: 14px; padding: 22px; color: #e2e8f0; box-shadow: 0 0 0 1px rgba(20,184,166,.25), 0 8px 28px rgba(0,0,0,.4); }
-  #injectorApp .quick-edit[hidden] { display: none; }
   #injectorApp .save-close-btn { position: -webkit-sticky; position: sticky; top: 10px; display: flex; align-items: center; justify-content: center; margin-left: auto; margin-right: 0; margin-top: 0; z-index: 5; background: linear-gradient(180deg, #6366f1, #4f46e5); color: #fff; border: 1px solid #818cf8; border-radius: 999px; padding: 10px 22px; width: auto; cursor: pointer; font-weight: bold; box-shadow: 0 8px 28px rgba(0,0,0,.4); }
   #injectorApp .save-close-btn:hover { filter: brightness(1.1); }
   #injectorApp .quick-edit-title { color: #f1f5f9; font-size: 1em; margin: 10px 0 8px; font-weight: 700; }
@@ -307,7 +341,7 @@
   #injectorApp .form-input { background: #0f1f33; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 8px; box-sizing: border-box; }
   #injectorApp #quickNameInput { width: 100%; }
   #injectorApp .quick-edit-color { font-size: .8em; text-align: center; white-space: nowrap; color: #e2e8f0; }
-  #injectorApp .quick-edit-color input[type="color"] { width: 44px; height: 30px; padding: 2px; border: 1px solid #334155; border-radius: 8px; background: #0f1f33; cursor: pointer; }
+  #injectorApp .quick-edit-color input { width: 44px; height: 30px; padding: 2px; border: 1px solid #334155; border-radius: 8px; background: #0f1f33; cursor: pointer; }
   #injectorApp .quick-edit-promptwrap { margin-top: 10px; }
   #injectorApp .quick-edit-promptwrap label { display: block; font-size: .85em; margin-bottom: 4px; }
   #injectorApp #quickPromptInput { width: 100%; min-height: 88px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82em; line-height: 1.45; white-space: pre-wrap; }
@@ -326,12 +360,34 @@
   #injectorApp .img-frame { position: relative; background: #0b1526; border: 1px solid #243449; border-radius: 10px; overflow: hidden; min-height: 420px; display: flex; align-items: center; justify-content: center; }
   #injectorApp .img-badge { position: absolute; top: 10px; right: 10px; background: rgba(15,23,42,.85); border: 1px solid #334155; color: #e2e8f0; font-size: .72em; padding: 4px 10px; border-radius: 999px; z-index: 3; }
   #injectorApp .img-placeholder { color: #64748b; text-align: center; font-size: .88em; line-height: 1.6; padding: 30px; }
-  #injectorApp .img-strip { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 2px 0; }
-  #injectorApp .img-strip[hidden] { display: none; }
+  #injectorApp .img-strip { display: none; gap: 8px; flex-wrap: wrap; padding: 10px 2px 0; }
   #injectorApp .img-strip img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; }
   #injectorApp .img-strip img.sel { border-color: #6366f1; }
-  #injectorApp #outputImg { width: 100%; height: auto; display: block; }
-  #injectorApp .img-loading { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; background: rgba(11,21,38,.78); color: #e2e8f0; font-size: .9em; z-index: 2; }
+  #injectorApp #outputImg { width: 100%; height: auto; display: none; }
+  #injectorApp .img-loading { position: absolute; inset: 0; display: none; flex-direction: column; gap: 12px; align-items: center; justify-content: center; background: rgba(11,21,38,.78); color: #e2e8f0; font-size: .9em; z-index: 2; }
+  #injectorApp .static-notice { display: none; background: #0b1a2c; border: 1px solid #1e3a52; border-radius: 8px; padding: 12px 14px; margin: 12px; font-size: .8em; line-height: 1.55; color: #cbd5e1; text-align: left; max-width: 420px; }
+  #injectorApp .static-title { font-weight: 700; color: #f1f5f9; margin: 0 0 6px; }
+  #injectorApp .static-text { margin: 0 0 8px; }
+  #injectorApp .static-link { display: inline-block; background: rgba(99,102,241,.15); color: #c7d2fe; border: 1px solid #6366f1; border-radius: 999px; padding: 6px 14px; font-size: .82em; font-weight: 600; text-decoration: none; margin: 0 0 10px; }
+  #injectorApp .static-link:hover { background: rgba(99,102,241,.35); color: #fff; }
+  #injectorApp .hf-details { background: #0f2438; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+  #injectorApp .hf-details summary { cursor: pointer; font-weight: 600; color: #a5b4fc; font-size: .86em; }
+  #injectorApp .hf-help { margin: 6px 0 8px; font-size: .82em; color: #94a3b8; }
+  #injectorApp .hf-row { display: flex; gap: 8px; align-items: center; }
+  #injectorApp .hf-row .form-input { flex: 1; min-width: 0; }
+  #injectorApp #hfTokenInput { -webkit-text-security: disc; text-security: disc; }
+  #injectorApp .hf-btn { flex-shrink: 0; background: rgba(99,102,241,.15); color: #c7d2fe; border: 1px solid #6366f1; border-radius: 999px; padding: 8px 16px; cursor: pointer; font-size: .8em; font-weight: 600; }
+  #injectorApp .hf-btn:hover { background: rgba(99,102,241,.35); color: #fff; }
+  #injectorApp .hf-status { display: block; margin-top: 6px; font-size: .78em; color: #7dd3fc; min-height: 1em; }
+  #injectorApp .hf-pip { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: rgba(99,102,241,.15); color: #c7d2fe; border: 1px solid #6366f1; font-size: .85em; font-weight: 700; cursor: pointer; }
+  #injectorApp .hf-pip:hover { background: rgba(99,102,241,.35); color: #fff; }
+  #injectorApp .hf-help-link { display: inline-block; margin-top: 6px; font-size: .8em; color: #a5b4fc; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  #injectorApp .hf-help-link:hover { color: #fff; }
+  #injectorApp .hf-help-card { margin-top: 8px; background: #0b1a2c; border: 1px solid #1e3a52; border-radius: 8px; padding: 10px 12px; font-size: .8em; line-height: 1.55; color: #cbd5e1; }
+  #injectorApp .hf-help-card ol { margin: 6px 0 10px; padding-left: 20px; }
+  #injectorApp .hf-help-card li { margin: 0 0 6px; }
+  #injectorApp .hf-help-title { font-weight: 700; color: #f1f5f9; margin-bottom: 4px; }
+  #injectorApp .hf-open-btn { display: inline-block; text-decoration: none; text-align: center; }
   #injectorApp .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #334155; border-top-color: #6366f1; animation: injSpin 0.9s linear infinite; }
   @keyframes injSpin { to { transform: rotate(360deg); } }
   #injectorApp .debug-bar { background: #334155; border-radius: 0 0 10px 10px; margin-top: -2px; padding: 10px 14px 12px; border: 1px solid #243449; border-top: none; }

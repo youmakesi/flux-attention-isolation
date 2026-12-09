@@ -31,7 +31,7 @@ and plugin imports are bindings — do not rename them.**
 `outputImg`, `imgPlaceholder`, `imgLoading`, `imgLoadingText`, `imgStrip`, `imgBadge`, `baseTokens`,
 `injectorTokens`, `wrapTokens`, `totalTokens`, `boundWarn`, `theoryPipBtn`,
 `theoryPip`, `tldrLink`, `tldrModule`, `tldrClose`, `stylePreset`, `atmospherePreset`, `aspectPreset`, `amountPreset`, `quickGrid`, `quickSaveBtn`, `quickWipeTile`, `quickWipeBtn`, `quickEdit`, `quickEditTitle`, `quickNameInput`, `quickTextInput`, `quickBorderInput`, `quickEditDone`, `quickBackupBtn`, `quickRestoreBtn`, `quickCopyBtn`, `quickEditDelete`, `quickRestoreBox`, `quickRestoreText`, `quickRestoreLoad`, `quickRestoreCancel`, `quickRestoreFile`, `quickMsg`, `saveImgBtn`,
-`copyPromptBtn`, `tutorialReadAloud`, `readAloudLabel`.
+`copyPromptBtn`, `tutorialReadAloud`, `readAloudLabel`, `staticNotice`, `perchanceLink`, `hfDetails`, `hfTokenInput`, `hfSaveBtn`, `hfStatus`, `modelPreset`, `hfHelpPip`, `hfHelpLink`, `hfHelpCard`.
 
 `index.html` is the generator's `<body>` fragment (Perchance adds the wrapper —
 never add `<html>`/`<head>`/`<body>` tags). It now contains **one** script tag:
@@ -40,7 +40,10 @@ never add `<html>`/`<head>`/`<body>` tags). It now contains **one** script tag:
 <script type="module" src="src/pages-host.js"></script>
 ```
 
-No inline `<script>` blocks, no inline event-handler attributes.
+No inline `<script>` blocks, no inline event-handler attributes. No square-bracket
+literals anywhere in the file: CSS uses ID and class selectors only, the footer
+uses parentheses, option and badge source copy uses parentheses (runtime badge
+uses brackets via JS text), and static, token, and help copy avoids brackets.
 
 ### src/ split
 
@@ -49,8 +52,15 @@ No inline `<script>` blocks, no inline event-handler attributes.
   ceiling check). Importable anywhere, including off Perchance.
 - `src/pages-host.js` — imports the pure module, wires the DOM listed above,
   owns modal + preset + preview + generate/copy behavior (including the TLDR
-  tutorial module toggle, the Aspect resolution and Amount image-count
-  controls, and the results filmstrip), and exposes the
+  tutorial module toggle, the Engine selector plus Aspect and Amount controls,
+  and the results filmstrip), static-host idle boot (spinner hidden,
+  no loading text), the static free-Schnell notice with Perchance link, the
+  shared Dev token panel (`padded_hf_token`, masked text box with Save/Clear,
+  auto-opens and focuses the input when Dev is picked tokenless, `?`
+  pip and How to get card with 2026 Fine-grained plus Inference Providers
+  steps, HF settings button), engine-routed Generate (Schnell native via
+  `root.generateImage`, Dev via FLUX.1-dev router POST with width/height, blobs
+  into filmstrip and Save workflow), and exposes the
   `window.__injector` / `window.appendPreset` compat handles.
 
 ## Engine gotchas respected here
@@ -58,7 +68,9 @@ No inline `<script>` blocks, no inline event-handler attributes.
 - **Square-bracket templating:** Perchance evaluates `[...]`-shaped expressions
   found in `index.html`, *including* inside inline `<script>` text (this once
   broke on the literal string `"Flux.1 [Dev]"`). The refactor removes the entire
-  failure class: page logic lives in `src/*.js`, which ships as static modules.
+  failure class: page logic lives in `src/*.js`, which ships as static modules,
+  and `index.html` now holds zero square brackets (no attribute selectors, no
+  footer brackets, badge uses `(Dev)`).
   Keep inline `<script>` code out of `index.html` permanently.
 - **Execution order:** the engine renders the template before running page
   scripts, and emulates `DOMContentLoaded`. `pages-host.js` boots immediately
@@ -100,3 +112,14 @@ No inline `<script>` blocks, no inline event-handler attributes.
    wipe uses two-tap arm and clears only the quicks key with no reload.
 6. Desktop (1280px) side-by-side + mobile (390px) stacked snapshots, no
    horizontal overflow (`scrollWidth <= innerWidth`).
+8. Engine: `modelPreset` Schnell uses native `root.generateImage`; Dev with a saved
+   `hf_...` token POSTs to the FLUX.1-dev router with width/height and renders blobs
+   into `imgStrip` with Save enabled; Dev without a token copies via
+   `copyFinalPrompt` with a Paste-a-token hint. Badge reads Schnell or Dev plus
+   count and resolution.
+9. Static boot stays idle: `imgLoading` hidden with `display:none`, no loading
+   text triggered, canvas clean. Static defaults to Dev; without a token it shows
+   `staticNotice` with Perchance link (`target=_blank`) and Generate copies.
+10. HF panel shows only for Dev on both hosts; Save stores `padded_hf_token`, Clear
+    removes it, status and button label update; `?` pip and How to get link toggle
+    `hfHelpCard` with 2026 steps and an HF settings button (`target=_blank`).

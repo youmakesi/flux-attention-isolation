@@ -15,10 +15,11 @@ export const isStaticHost =
 
 export function hasImageRuntime() {
   try {
-    return !!(window.root && typeof window.root.generateImage === "function");
+    if (typeof window !== "undefined" && window.root && typeof window.root.generateImage === "function") return true;
+    if (typeof root !== "undefined" && root && typeof root.generateImage === "function") return true;
   } catch (e) {
-    return false;
   }
+  return false;
 }
 
 export async function copyText(text) {
@@ -99,16 +100,134 @@ function boot() {
   const copyPromptBtn = document.getElementById("copyPromptBtn");
   const imgStrip = document.getElementById("imgStrip");
   const imgLoadingText = document.getElementById("imgLoadingText");
+  const staticNotice = document.getElementById("staticNotice");
+  const hfDetails = document.getElementById("hfDetails");
+  const hfTokenInput = document.getElementById("hfTokenInput");
+  const hfSaveBtn = document.getElementById("hfSaveBtn");
+  const hfStatus = document.getElementById("hfStatus");
+  const modelPreset = document.getElementById("modelPreset");
+  const hfHelpPip = document.getElementById("hfHelpPip");
+  const hfHelpLink = document.getElementById("hfHelpLink");
+  const hfHelpCard = document.getElementById("hfHelpCard");
 
   let currentResolution = aspectPreset.value || "512x512";
   let imageCount = parseInt(amountPreset.value, 10) || 1;
-
-  const staticMode = isStaticHost || !hasImageRuntime();
-  if (staticMode) {
-    generateBtn.textContent = "Copy Final Prompt";
-    imgPlaceholder.innerHTML =
-      "<span>Static preview mode (GitHub Pages).<br />Assemble the sandwich, then copy it into any image model.</span>";
+  const HF_KEY = "padded_hf_token";
+  function getHfToken() {
+    try {
+      const v = window.localStorage ? window.localStorage.getItem(HF_KEY) : null;
+      return (v || "").trim();
+    } catch (e) {
+      return "";
+    }
   }
+  function setHfToken(v) {
+    try {
+      if (!window.localStorage) return false;
+      if (!v) window.localStorage.removeItem(HF_KEY);
+      else window.localStorage.setItem(HF_KEY, v);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function parseRes(res) {
+    const p = String(res || "512x512").split("x");
+    return { w: parseInt(p[0], 10) || 512, h: parseInt(p[1], 10) || 512 };
+  }
+  imgLoading.hidden = true;
+  imgLoading.style.display = "none";
+  imgStrip.hidden = true;
+  imgStrip.style.display = "none";
+  outputImg.hidden = true;
+  outputImg.style.display = "none";
+  const staticMode = isStaticHost || !hasImageRuntime();
+  let hfToken = "";
+  try {
+    hfToken = getHfToken();
+  } catch (e) {
+    hfToken = "";
+  }
+  if (staticMode && modelPreset) modelPreset.value = "dev";
+  function currentEngine() {
+    return modelPreset && modelPreset.value === "dev" ? "dev" : "schnell";
+  }
+  function updateGenerateLabel() {
+    const eng = currentEngine();
+    if (eng === "dev") {
+      if (hfToken) generateBtn.textContent = "Generate FLUX.1-dev";
+      else generateBtn.textContent = "Copy Final Prompt";
+    } else if (staticMode) generateBtn.textContent = "Copy Final Prompt";
+    else generateBtn.textContent = "Generate Artwork";
+  }
+  function updateStaticUI() {
+    const eng = currentEngine();
+    if (hfDetails) {
+      const showHf = eng === "dev";
+      hfDetails.hidden = !showHf;
+      if (!showHf && hfHelpCard) hfHelpCard.hidden = true;
+      if (showHf && !hfToken) hfDetails.open = true;
+    }
+    if (hfSaveBtn) hfSaveBtn.textContent = hfToken ? "Clear" : "Save";
+    if (hfStatus) hfStatus.textContent = hfToken ? "Token saved in this browser." : "";
+    if (!staticNotice) return;
+    if (staticMode && (eng === "schnell" || !hfToken)) {
+      staticNotice.hidden = false;
+      staticNotice.style.display = "block";
+      imgPlaceholder.style.display = "none";
+    } else {
+      staticNotice.hidden = true;
+      staticNotice.style.display = "none";
+    }
+    if (hfTokenInput && !hfToken && !hfTokenInput.value) hfTokenInput.value = "";
+  }
+  function revealHfTokenBox(focusIt) {
+    if (hfDetails) {
+      hfDetails.hidden = false;
+      hfDetails.open = true;
+    }
+    if (focusIt && !hfToken && hfTokenInput && typeof hfTokenInput.focus === "function") {
+      try {
+        hfTokenInput.focus();
+      } catch (e) {
+      }
+    }
+  }
+  function toggleHfHelp(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    if (!hfHelpCard) return;
+    hfHelpCard.hidden = !hfHelpCard.hidden;
+  }
+  updateGenerateLabel();
+  updateStaticUI();
+  if (currentEngine() === "dev" && !hfToken) revealHfTokenBox(true);
+  if (modelPreset) modelPreset.addEventListener("change", function () {
+    updateGenerateLabel();
+    updateStaticUI();
+    if (currentEngine() === "dev" && !getHfToken()) revealHfTokenBox(true);
+    refresh();
+  });
+  if (hfHelpPip) hfHelpPip.addEventListener("click", toggleHfHelp);
+  if (hfHelpLink) hfHelpLink.addEventListener("click", toggleHfHelp);
+  if (hfSaveBtn) hfSaveBtn.addEventListener("click", function () {
+    if (hfToken) {
+      hfToken = "";
+      setHfToken("");
+      if (hfTokenInput) hfTokenInput.value = "";
+    } else {
+      const v = hfTokenInput ? hfTokenInput.value.trim() : "";
+      if (!v) {
+        if (hfStatus) hfStatus.textContent = "Paste a token first.";
+        return;
+      }
+      hfToken = v;
+      setHfToken(v);
+      if (hfTokenInput) hfTokenInput.value = "";
+    }
+    updateGenerateLabel();
+    updateStaticUI();
+    refresh();
+  });
 
   function refresh() {
     const level = parseInt(slashLevel.value, 10) || 1;
@@ -121,7 +240,7 @@ function boot() {
     levelLabel.textContent = "Level " + level + ": " + count + "x /\\";
     spacerPreviewLabel.textContent = "Appended Token Spacer Preview (" + count + " x /\\):";
     spacerPreview.textContent = appendix;
-    imgBadge.textContent = "Flux.1 [Dev] + " + count + "x /\\ Injector · " + currentResolution;
+    imgBadge.textContent = (currentEngine() === "dev" ? "Flux.1 [Dev] + " : "Flux.1 [Schnell] + ") + count + "x /\\ Injector · " + currentResolution;
 
     const budget = computeBudget(head, tail, level, auto);
     baseTokensEl.textContent = budget.sTokens + " tokens";
@@ -793,7 +912,7 @@ function boot() {
     const ok = await copyText(r.finalPrompt);
     generateBtn.textContent = ok ? "Copied!" : "Copy failed — select preview text";
     setTimeout(function () {
-      generateBtn.textContent = staticMode ? "Copy Final Prompt" : "Generate Artwork";
+      updateGenerateLabel();
     }, 1600);
     return ok;
   }
@@ -801,7 +920,12 @@ function boot() {
   function showMade(url) {
     outputImg.src = url;
     outputImg.hidden = false;
+    outputImg.style.display = "block";
     imgPlaceholder.style.display = "none";
+    if (staticNotice) {
+      staticNotice.hidden = true;
+      staticNotice.style.display = "none";
+    }
     saveImgBtn.disabled = false;
   }
 
@@ -809,6 +933,7 @@ function boot() {
     imgStrip.innerHTML = "";
     if (urls.length < 2) {
       imgStrip.hidden = true;
+      imgStrip.style.display = "none";
       return;
     }
     urls.forEach(function (url, i) {
@@ -825,10 +950,76 @@ function boot() {
       imgStrip.appendChild(im);
     });
     imgStrip.hidden = false;
+    imgStrip.style.display = "flex";
   }
 
   async function generate() {
-    if (isStaticHost || !hasImageRuntime()) return copyFinalPrompt();
+    try {
+      hfToken = getHfToken();
+    } catch (e) {
+    }
+    updateStaticUI();
+    updateGenerateLabel();
+    const eng = currentEngine();
+    if (eng === "dev") {
+      if (!hfToken) {
+        if (hfStatus) hfStatus.textContent = "Paste a token first, or switch Engine to Schnell.";
+        revealHfTokenBox(false);
+        if (hfHelpCard) hfHelpCard.hidden = true;
+        const copied = await copyFinalPrompt();
+        revealHfTokenBox(true);
+        return copied;
+      }
+      const r = refresh();
+      const finalPrompt = r.finalPrompt;
+      if (!finalPrompt.trim()) {
+        alert("Type a prompt first.");
+        return;
+      }
+      const total = imageCount;
+      const made = [];
+      generateBtn.disabled = true;
+      generateBtn.textContent = "Generating…";
+      imgLoading.hidden = false;
+      imgLoading.style.display = "flex";
+      try {
+        const res = parseRes(currentResolution);
+        for (let k = 0; k < total; k++) {
+          imgLoadingText.textContent = total > 1 ? "Generating image " + (k + 1) + "/" + total + "…" : "Generating…";
+          const resp = await fetch("https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-dev", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + hfToken, "Content-Type": "application/json" },
+            body: JSON.stringify({ inputs: finalPrompt, parameters: { width: res.w, height: res.h } })
+          });
+          if (!resp.ok) {
+            let msg = "HF request failed: " + resp.status;
+            try {
+              const t = await resp.text();
+              if (t) msg = t.slice(0, 200);
+            } catch (e2) {
+            }
+            throw new Error(msg);
+          }
+          const blob = await resp.blob();
+          const url = URL.createObjectURL(blob);
+          if (url) made.push(url);
+        }
+        if (made.length) {
+          renderStrip(made);
+          showMade(made[0]);
+        }
+      } catch (e) {
+        console.warn("HF generate failed", e);
+        alert("Generation failed: " + (e && e.message ? e.message : e));
+      } finally {
+        imgLoading.hidden = true;
+        imgLoading.style.display = "none";
+        generateBtn.disabled = false;
+        updateGenerateLabel();
+      }
+      return;
+    }
+    if (!hasImageRuntime()) return copyFinalPrompt();
     const r = refresh();
     const finalPrompt = r.finalPrompt;
     if (!finalPrompt.trim()) {
@@ -840,6 +1031,7 @@ function boot() {
     generateBtn.disabled = true;
     generateBtn.textContent = "Generating…";
     imgLoading.hidden = false;
+    imgLoading.style.display = "flex";
     try {
       for (let k = 0; k < total; k++) {
         imgLoadingText.textContent =
@@ -866,8 +1058,9 @@ function boot() {
       }
     } finally {
       imgLoading.hidden = true;
+      imgLoading.style.display = "none";
       generateBtn.disabled = false;
-      generateBtn.textContent = staticMode ? "Copy Final Prompt" : "Generate Artwork";
+      updateGenerateLabel();
     }
   }
 
@@ -885,6 +1078,10 @@ function boot() {
     computeBudget,
     countWords,
     isStaticHost,
+    getHfToken: getHfToken,
+    updateGenerateLabel: updateGenerateLabel,
+    updateStaticUI: updateStaticUI,
+    getEngine: currentEngine,
     getResolution: function () {
       return currentResolution;
     },

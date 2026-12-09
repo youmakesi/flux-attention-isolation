@@ -44,11 +44,24 @@ name, live text/border colors, the editable prompt, Backup / Restore /
 Copy Prompt / Delete, and two-tap Delete. Two-tap Delete History wipes
 only the quicks key. Empty form refuses to save.
 - What Is This pip: theorem, seam-mixing and ablation notes, Fork
-Changes section, and TL;DR quick-start module (8 steps, no
-"30-second" wording) with Read Out Loud audio (tutorialReadAloud
-plays src/audio/tutorial-readout.mp3, preload none, paused whenever
-the pip or module closes).
-- Generate: pages-host.js generate() awaits root.generateImage with
-the aspect resolution per image, renders repeats in a clickable
-filmstrip, badge shows active resolution and injector count. Static
-hosts (github.io, or missing plugin) fall back to copy-final-prompt mode.
+Changes section, Engine routing plus Static Copies and HF Token section with
+2026 help card, and TL;DR quick-start module (11 steps) with Read Out Loud
+audio (tutorialReadAloud plays src/audio/tutorial-readout.mp3, preload none,
+paused whenever the pip or module closes).
+- Generate: Engine selector modelPreset Schnell/Dev in controls row, shared HF
+panel on both hosts (masked text box, Save/Clear, auto-opens and focuses the
+input when Dev is picked tokenless, ? pip and How to get link
+toggling hfHelpCard with signup plus verify, token settings, Fine-grained plus
+Inference Providers, name plus copy plus paste steps and HF settings button).
+Schnell uses root.generateImage native; Dev with saved hf token
+(localStorage padded_hf_token, masked text type so no password save prompt) POSTs to the FLUX.1-dev router with
+width/height per Aspect and Amount, rendering blobs as object URLs into
+imgStrip and Save Image; Dev without token copies via copyFinalPrompt. Badge
+reads Flux.1 Schnell or Flux.1 Dev via JS plus count and resolution. Static
+hosts (github.io, or missing plugin) default to Dev and stay idle on boot
+with spinner hidden and no loading text; without a saved token the image
+stage shows a free-Schnell Perchance notice with a new-tab link (also shown
+whenever free Schnell is picked on a static copy, since Schnell only runs on
+Perchance). index.html
+holds zero square brackets; output and loading use display none with inline
+flex or block on show.

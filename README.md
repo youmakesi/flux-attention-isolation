@@ -40,11 +40,26 @@ Leaving the wrap-up box empty falls back to single-ended padding (`S + delimiter
   Image** (timestamped filename, enabled once art exists), and **✂️ Copy
   Prompt**.
 - **"What is This ❔" pip** — in-app modal with the full theorem, seam-mixing and
-  ablation notes, a Fork Changes section, plus an inline TL;DR quick-start
-  link that pops open an 8-step tutorial module with a ♿ Read Out Loud 🔈
+  ablation notes, a Fork Changes section, a Static Copies section, plus an inline TL;DR quick-start
+  link that pops open a 9-step tutorial module with a ♿ Read Out Loud 🔈
   audio player.
-- **Dual host** — runs natively on Perchance (cloud generation); on static hosts
-  such as GitHub Pages it falls back to prompt preview + one-click clipboard copy.
+- **Engine selector** — `modelPreset` dropdown in the controls row: Flux.1 (Schnell)
+  Perchance Free by default (zero-key `root.generateImage`), or Flux.1 (Dev) HF BYOK
+  on both hosts. The stage badge reads Flux.1 [Schnell] or Flux.1 [Dev] plus
+  injector count and resolution.
+- **Dual host** — Perchance defaults to Schnell; static hosts such as GitHub Pages
+  default to Dev and stay idle on load with no spinner. Without a saved token the
+  image stage shows a free-Schnell notice with a link button opening the live
+  generator in a new tab, and the primary button copies the built prompt. Picking
+  Dev reveals a compact inline HF Token box with Save/Clear (stored in
+  localStorage under `padded_hf_token`, masked text type so browsers never offer
+  password save or update) and auto-opens with the cursor in the token box
+  whenever Dev is picked or Generate is hit without a token; with a saved `hf_...` token, Generate
+  POSTs the final prompt to the Hugging Face FLUX.1-dev router for the selected
+  Aspect and Amount and renders the returned blobs into the existing filmstrip
+  and Save Image workflow. A `?` pip beside the token box plus a How to get link
+  toggles an inline 2026 steps card with a button opening the HF token settings
+  page.
 
 ## Repository structure
 
@@ -59,8 +74,12 @@ src/attention-injector.js  Pure logic: prompt assembly, token-budget estimation,
                          preset injection, boundary checks. No DOM, no Perchance
                          APIs — importable anywhere.
 src/pages-host.js        DOM wiring, modal logic, preset listeners, host check
-                         (github.io) with clipboard-copy fallback. Loaded by
-                         index.html as an ES module.
+                         (github.io or missing runtime) with engine selector
+                         (modelPreset Schnell/Dev), static notice, Perchance
+                         link, HF BYOK token (localStorage padded_hf_token,
+                         password box with Save/Clear, ? pip and How to get
+                         card with 2026 steps) and clipboard-copy fallback.
+                         Loaded by index.html as an ES module.
 src/audio/tutorial-readout.mp3  Narrated tutorial audio for the Read Out Loud player.
 README.md / CASE_STUDY.md / PERCHANCE.md / LICENSE   repo docs (this file first).
 ```
@@ -100,8 +119,12 @@ token boundaries for richer textures).
 1. Type the subject into **Prompt — Subject S**.
 2. Set **Injector Strength** (N). Watch the spacer preview and token counts.
 3. Optionally type wrap-up text or pick **painter / atmosphere presets** (M).
-4. Pick **Aspect** size (default 512x512) and **Amount** of images (default 1).
-5. Hit **Generate Artwork** on Perchance, or **Copy Final Prompt** in static mode.
+4. Pick **Engine** (Flux.1 (Schnell) free on Perchance, or Flux.1 (Dev) with your
+   HF token on either host), **Aspect** size (default 512x512) and **Amount**
+   (default 1).
+5. Hit **Generate Artwork** for Schnell on Perchance; on static copies without a
+   token hit **Copy Final Prompt**, or pick Dev and save an HF token (tap `?` or
+   the How to get link for 2026 steps) to generate Dev here.
 
 In-app: **What is This ❔** opens the theorem; the **TL;DR quick start** link
 inside it pops open the same steps.
@@ -109,10 +132,22 @@ inside it pops open the same steps.
 ## Static preview (GitHub Pages)
 
 No build step. Serve the repo root over HTTP(S) — e.g. `npx serve .` — and open
-`index.html`. `src/pages-host.js` detects the non-Perchance host and switches the
-generate button to clipboard-copy mode automatically. Opening the file directly
-via `file://` also renders, but ES-module loading of `src/` requires HTTP(S) in
-most browsers, so prefer a local server.
+`index.html`. `src/pages-host.js` detects the static host (github.io hostname or
+missing `root.generateImage`) and stays idle on load: the spinner stays hidden
+and no `Generating...` text is triggered. Static defaults to Dev; without a saved
+token the image stage shows a free-Schnell notice with a link button opening
+`https://perchance.org/padded-art-injection` in a new tab, while Generate cleanly
+copies the built prompt. Picking free Schnell on a static copy shows that
+Perchance link button too. Picking Dev reveals a compact inline HF Token box
+with Save/Clear plus a `?` pip and How to get link toggling a 2026 steps card
+(sign up and verify email, open token settings, Create new token, choose
+Fine-grained with Inference Providers permission, name it, copy `hf_...`); the
+token lives only in localStorage under `padded_hf_token`. With a saved token,
+Generate POSTs the final prompt to the FLUX.1-dev router for the selected Aspect
+width/height and Amount image count, then renders the returned blobs as object
+URLs into the existing clickable filmstrip and Save Image flow. Opening the file
+directly via `file://` also renders, but ES-module loading of `src/` requires
+HTTP(S) in most browsers, so prefer a local server.
 
 ## License
 
