@@ -22,10 +22,10 @@ Leaving the wrap-up box empty falls back to single-ended padding (`S + delimiter
 - **Sandwich layout** — `S + delimiter + M` assembled automatically; delimiter
   stays strictly between subject and closing modifiers.
 - **Painter / atmosphere preset dropdowns** — one click appends proven style and
-  lighting phrases into the wrap-up box (comma-separated, stackable).
+  lighting phrases into the wrap-up box (comma-separated, stackable) — now 12 painter/render styles (adds 8mm Retro Vintage, 100mm Studio Portrait, 16mm Indie Cinema, Polaroid Instant, Photorealistic Raw, 3D Octane Render, 90s Anime Cel, Cyberpunk Digital Concept) and 11 atmosphere/lighting presets (adds Studio Softbox Lighting, Crisp Daylight Sun, Blue Hour Twilight, Moody Rim Light, Neon Cyberpunk Glow, Warm Candlelight, Diffused Foggy Morning).
 - **Aspect / amount controls** — Aspect picks the output resolution (512x512
   default, plus 512x768, 768x512, 768x768); Amount picks how many images to
-  generate (1–4, picked from a clickable filmstrip).
+  generate (1-6, picked from a clickable edge-to-edge 6-slot filmstrip with proportional flex thumbnails at 70px height and bottom clearance above the Debug Inspector).
 - **Quick profiles** — Save to Quick stores the current form in localStorage
   and prints it into a 3-per-row grid (up to 99) of tiles in page colors:
   a card with the style button full-width and a small gear tucked top-right.

@@ -48,12 +48,12 @@ uses brackets via JS text), and static, token, and help copy avoids brackets.
 ### src/ split
 
 - `src/attention-injector.js` — pure functions only (assembly, word counting,
-  preset-value merge, `computeBudget` with the `|S| + |M| + 2N + 1 <= 512`
+  preset-value merge (12 painter/render styles, 11 atmosphere/lighting presets), `computeBudget` with the `|S| + |M| + 2N + 1 <= 512`
   ceiling check). Importable anywhere, including off Perchance.
 - `src/pages-host.js` — imports the pure module, wires the DOM listed above,
   owns modal + preset + preview + generate/copy behavior (including the TLDR
   tutorial module toggle, the Engine selector plus Aspect and Amount controls,
-  and the results filmstrip), static-host idle boot (spinner hidden,
+  and the edge-to-edge 6-slot results filmstrip (full-width flex row, proportional thumbnails at 70px, bottom clearance above the Debug Inspector)), static-host idle boot (spinner hidden,
   no loading text), the static free-Schnell notice with Perchance link, the
   shared Dev token panel (`padded_hf_token`, masked text box with Save/Clear,
   auto-opens and focuses the input when Dev is picked tokenless, `?`
@@ -91,7 +91,7 @@ uses brackets via JS text), and static, token, and help copy avoids brackets.
    equality); empty wrap-up gives `S + "\\n" + appendix`.
 3. Empty wrap-up → single-ended fallback; auto-append off → no delimiter.
 4. Preset dropdown appends with `", "` separation, resets to placeholder, and
-   updates the token counts (delimiter engages automatically).
+   updates the token counts (delimiter engages automatically); style now offers 8mm Retro Vintage, 100mm Studio Portrait, 16mm Indie Cinema, Polaroid Instant, Photorealistic Raw, 3D Octane Render, 90s Anime Cel, Cyberpunk Digital Concept, and atmosphere now offers Studio Softbox Lighting, Crisp Daylight Sun, Blue Hour Twilight, Moody Rim Light, Neon Cyberpunk Glow, Warm Candlelight, Diffused Foggy Morning.
 5. Force the 512 warning with a 500+ word subject; it shows in `#boundWarn`
    and clears on restore.
 6. Inspector buttons: save stays disabled until art exists; copy mirrors the
@@ -99,7 +99,7 @@ uses brackets via JS text), and static, token, and help copy avoids brackets.
 7. Pip TLDR: `tldrLink` pops open `tldrModule`, `tldrClose` hides it, and
    closing the pip resets it.
 8. Aspect/Amount: changing Aspect updates the badge resolution without touching
-   the prompt; changing Amount updates the image count; neither appends to M.
+   the prompt; changing Amount updates the image count (1-6, 5 and 6 now selectable); neither appends to M.
 9. Quicks: empty-form save shows the create-a-profile message and stores
    nothing; filled-form save appends a tile (button full-width, gear
    absolute top-right inside the tile); gear opens the editor with gold

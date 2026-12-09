@@ -73,6 +73,14 @@
           <option value="cinematic 35mm film grain, anamorphic lens flare, moody chiaroscuro">35mm Cinematic</option>
           <option value="retro 1980s airbrush illustration, chrome highlights, synthwave glow">80s Airbrush</option>
           <option value="high-contrast monochromatic noir ink wash, dramatic rim lighting">Noir Ink Wash</option>
+          <option value="8mm vintage film, warm Kodachrome grain, light leaks, soft focus, nostalgic analog texture">8mm Retro Vintage</option>
+          <option value="shot on 100mm macro portrait lens, shallow depth of field, crisp facial detail, creamy bokeh">100mm Studio Portrait</option>
+          <option value="16mm celluloid film, natural grain, handheld documentary framing, rich organic shadows">16mm Indie Cinema</option>
+          <option value="vintage Polaroid instant film, soft pastel fade, subtle vignette, analog flash falloff">Polaroid Instant</option>
+          <option value="raw candid photography, natural skin texture, unretouched 50mm lens, authentic color">Photorealistic Raw</option>
+          <option value="3D Octane render, physically based shading, subsurface scattering, global illumination">3D Octane Render</option>
+          <option value="1990s hand-drawn cel animation, crisp ink lineart, retro anime color palette, soft halation">90s Anime Cel</option>
+          <option value="high-detail digital concept art, sharp rim highlights, sleek futuristic hard-surface detail">Cyberpunk Digital Concept</option>
         </select>
         <select id="atmospherePreset">
           <option value="">+ Add Atmosphere / Lighting...</option>
@@ -80,6 +88,13 @@
           <option value="golden hour rim light, floating dust motes, warm backlit haze">Golden Hour Haze</option>
           <option value="overcast storm clouds, cold blue ambient bounce, crisp micro-detail">Stormy Overcast</option>
           <option value="bioluminescent twilight, deep indigo shadows, glowing mist">Bioluminescent Mist</option>
+          <option value="professional three-point studio softbox lighting, clean catchlights, balanced key and fill">Studio Softbox Lighting</option>
+          <option value="bright natural midday sunlight, crisp shadows, high-clarity outdoor exposure">Crisp Daylight Sun</option>
+          <option value="deep blue hour twilight, cool ambient sky, warm distant practical lights">Blue Hour Twilight</option>
+          <option value="dramatic low-key lighting, strong silver rim light, deep shadow falloff">Moody Rim Light</option>
+          <option value="vibrant magenta and cyan neon glow, wet specular reflections, atmospheric haze">Neon Cyberpunk Glow</option>
+          <option value="warm flickering candlelight, intimate amber glow, soft chiaroscuro shadows">Warm Candlelight</option>
+          <option value="soft diffused morning fog, low-contrast pastel mist, muted atmospheric depth">Diffused Foggy Morning</option>
         </select>
         <select id="aspectPreset">
           <option value="512x512" selected>Aspect 512x512 Square (default)</option>
@@ -92,6 +107,8 @@
          <option value="2">Amount 2 images</option>
          <option value="3">Amount 3 images</option>
          <option value="4">Amount 4 images</option>
+          <option value="5">Amount 5 images</option>
+          <option value="6">Amount 6 images</option>
        </select>
         <select id="modelPreset">
           <option value="schnell" selected>Engine Flux.1 (Schnell) Perchance Free (default)</option>
@@ -181,7 +198,7 @@
           <a id="perchanceLink" class="static-link" href="https://perchance.org/padded-art-injection" rel="noopener noreferrer" target="_blank">Open live generator</a>
        </div>
      </div>
-      <div id="imgStrip" class="img-strip" hidden></div>
+      <div id="imgStrip" class="img-strip" hidden style="display:none"></div>
       <div class="debug-bar">
         <div class="debug-title">Prompt Debug Inspector</div>
         <div class="debug-counts">
@@ -360,8 +377,8 @@
   #injectorApp .img-frame { position: relative; background: #0b1526; border: 1px solid #243449; border-radius: 10px; overflow: hidden; min-height: 420px; display: flex; align-items: center; justify-content: center; }
   #injectorApp .img-badge { position: absolute; top: 10px; right: 10px; background: rgba(15,23,42,.85); border: 1px solid #334155; color: #e2e8f0; font-size: .72em; padding: 4px 10px; border-radius: 999px; z-index: 3; }
   #injectorApp .img-placeholder { color: #64748b; text-align: center; font-size: .88em; line-height: 1.6; padding: 30px; }
-  #injectorApp .img-strip { display: none; gap: 8px; flex-wrap: wrap; padding: 10px 2px 0; }
-  #injectorApp .img-strip img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; }
+  #injectorApp .img-strip { display: flex; width: 100%; gap: 6px; box-sizing: border-box; flex-wrap: nowrap; padding: 10px 2px 6px; margin-bottom: 10px; height: auto; overflow: visible; }
+  #injectorApp .img-strip img { flex: 1 1 0; min-width: 0; width: 100%; height: 70px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; box-sizing: border-box; }
   #injectorApp .img-strip img.sel { border-color: #6366f1; }
   #injectorApp #outputImg { width: 100%; height: auto; display: none; }
   #injectorApp .img-loading { position: absolute; inset: 0; display: none; flex-direction: column; gap: 12px; align-items: center; justify-content: center; background: rgba(11,21,38,.78); color: #e2e8f0; font-size: .9em; z-index: 2; }

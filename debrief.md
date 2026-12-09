@@ -55,8 +55,8 @@ toggling hfHelpCard with signup plus verify, token settings, Fine-grained plus
 Inference Providers, name plus copy plus paste steps and HF settings button).
 Schnell uses root.generateImage native; Dev with saved hf token
 (localStorage padded_hf_token, masked text type so no password save prompt) POSTs to the FLUX.1-dev router with
-width/height per Aspect and Amount, rendering blobs as object URLs into
-imgStrip and Save Image; Dev without token copies via copyFinalPrompt. Badge
+width/height per Aspect and Amount 1-6 (5 and 6 selectable), rendering blobs as object URLs into
+imgStrip (full-width flex row, 2-6 thumbnails span edge to edge proportionally at 70px with flex 1 1 0 plus min-width 0, margin-bottom clearance above the Debug Inspector, height auto, no clipping) and Save Image; Dev without token copies via copyFinalPrompt. Style presets now 12 (adds 8mm Retro Vintage, 100mm Studio Portrait, 16mm Indie Cinema, Polaroid Instant, Photorealistic Raw, 3D Octane Render, 90s Anime Cel, Cyberpunk Digital Concept); atmosphere presets now 11 (adds Studio Softbox Lighting, Crisp Daylight Sun, Blue Hour Twilight, Moody Rim Light, Neon Cyberpunk Glow, Warm Candlelight, Diffused Foggy Morning). Badge
 reads Flux.1 Schnell or Flux.1 Dev via JS plus count and resolution. Static
 hosts (github.io, or missing plugin) default to Dev and stay idle on boot
 with spinner hidden and no loading text; without a saved token the image

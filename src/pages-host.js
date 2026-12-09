@@ -111,7 +111,7 @@ function boot() {
   const hfHelpCard = document.getElementById("hfHelpCard");
 
   let currentResolution = aspectPreset.value || "512x512";
-  let imageCount = parseInt(amountPreset.value, 10) || 1;
+  let imageCount = Math.min(Math.max(parseInt(amountPreset.value, 10) || 1, 1), 6);
   const HF_KEY = "padded_hf_token";
   function getHfToken() {
     try {
@@ -291,7 +291,7 @@ function boot() {
     refresh();
   });
   amountPreset.addEventListener("change", function () {
-    imageCount = parseInt(amountPreset.value, 10) || 1;
+    imageCount = Math.min(Math.max(parseInt(amountPreset.value, 10) || 1, 1), 6);
   });
   theoryPipBtn.addEventListener("click", function () {
     theoryPip.hidden = !theoryPip.hidden;
@@ -344,7 +344,7 @@ function boot() {
       tail: wrapUpPrompt.value || "",
       auto: autoAppendToggle.checked,
       resolution: aspectPreset.value || "512x512",
-      count: parseInt(amountPreset.value, 10) || 1,
+      count: Math.min(Math.max(parseInt(amountPreset.value, 10) || 1, 1), 6),
     };
   }
 
@@ -354,9 +354,9 @@ function boot() {
     wrapUpPrompt.value = (p && p.tail) || "";
     autoAppendToggle.checked = !p || p.auto !== false;
     aspectPreset.value = (p && p.resolution) || "512x512";
-    amountPreset.value = String((p && p.count) || 1);
+    amountPreset.value = String(Math.min(Math.max(parseInt(p && p.count, 10) || 1, 1), 6));
     currentResolution = aspectPreset.value;
-    imageCount = parseInt(amountPreset.value, 10) || 1;
+    imageCount = Math.min(Math.max(parseInt(amountPreset.value, 10) || 1, 1), 6);
     refresh();
   }
 
@@ -569,7 +569,7 @@ function boot() {
       aspectPreset.value = p.resolution || "512x512";
       amountPreset.value = String(p.count || 1);
       currentResolution = aspectPreset.value;
-      imageCount = parseInt(amountPreset.value, 10) || 1;
+      imageCount = Math.min(Math.max(parseInt(amountPreset.value, 10) || 1, 1), 6);
       refresh();
     } else {
       applyProfile(p);
@@ -976,7 +976,7 @@ function boot() {
         alert("Type a prompt first.");
         return;
       }
-      const total = imageCount;
+      const total = Math.min(Math.max(imageCount || 1, 1), 6);
       const made = [];
       generateBtn.disabled = true;
       generateBtn.textContent = "Generating…";
@@ -1026,7 +1026,7 @@ function boot() {
       alert("Type a prompt first.");
       return;
     }
-    const total = imageCount;
+    const total = Math.min(Math.max(imageCount || 1, 1), 6);
     const made = [];
     generateBtn.disabled = true;
     generateBtn.textContent = "Generating…";
