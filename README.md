@@ -1,0 +1,119 @@
+# Padded Art Injection — /\ Attention Injector
+
+Live generator: **https://perchance.org/padded-art-injection**
+
+A prompt-crafting front end for hybrid-diffusion image models (parallel **CLIP L** +
+**T5 XXL** text encoders). You type a subject **S**, dial an injector strength **N**
+(1–20), and optionally add a wrap-up / atmosphere modifier **M**. The app locks a
+neutral ASCII delimiter between them and sends the assembled sandwich to the image
+model:
+
+```text
+P = S + Delimiter(N) + M
+```
+
+where `Delimiter(N)` is `"/\"` repeated `N * 20` times
+(level 1 = 20 pairs, level 20 = 400 pairs).
+Leaving the wrap-up box empty falls back to single-ended padding (`S + delimiter`).
+
+## Features
+
+- **Injector strength slider (1–20)** — 20x pairs per level, live spacer preview.
+- **Sandwich layout** — `S + delimiter + M` assembled automatically; delimiter
+  stays strictly between subject and closing modifiers.
+- **Painter / atmosphere preset dropdowns** — one click appends proven style and
+  lighting phrases into the wrap-up box (comma-separated, stackable).
+- **Aspect / amount controls** — Aspect picks the output resolution (512x512
+  default, plus 512x768, 768x512, 768x768); Amount picks how many images to
+  generate (1–4, picked from a clickable filmstrip).
+- **Quick profiles** — Save to Quick stores the current form in localStorage
+  and prints it into a 3-per-row grid (up to 99) of tiles in page colors:
+  a card with the style button full-width and a small gear tucked top-right.
+  The gear opens that button's editor (Save & Close, button-name plus live
+  text/border colors, an editable prompt prefilled with that button's exact
+  Copy-Prompt text so saves can be tweaked and remade, and a Backup / Restore
+  / Copy / Delete row with a paste-a-backup box and a load-a-backup-file
+  link); one click on a Quick reloads the form and generates immediately;
+  Delete History wipes the grid after a two-tap confirm.
+- **Prompt Debug Inspector** — word-token counts for S, delimiter, M, and total,
+  plus a live **boundary-condition warning** (512-token ceiling), **💾 Save
+  Image** (timestamped filename, enabled once art exists), and **✂️ Copy
+  Prompt**.
+- **"What is This ❔" pip** — in-app modal with the full theorem, seam-mixing and
+  ablation notes, a Fork Changes section, plus an inline TL;DR quick-start
+  link that pops open an 8-step tutorial module with a ♿ Read Out Loud 🔈
+  audio player.
+- **Dual host** — runs natively on Perchance (cloud generation); on static hosts
+  such as GitHub Pages it falls back to prompt preview + one-click clipboard copy.
+
+## Repository structure
+
+```text
+index.html               Perchance generator UI (body fragment). All element IDs
+                         are Perchance bindings — do not rename them.
+main.pjs                 Perchance lists and plugin imports (text-to-image-plugin),
+                         $meta only — no default prompt, so the Subject box
+                         starts empty. Sandwich logic lives only in
+                         src/attention-injector.js (no pjs duplicate).
+src/attention-injector.js  Pure logic: prompt assembly, token-budget estimation,
+                         preset injection, boundary checks. No DOM, no Perchance
+                         APIs — importable anywhere.
+src/pages-host.js        DOM wiring, modal logic, preset listeners, host check
+                         (github.io) with clipboard-copy fallback. Loaded by
+                         index.html as an ES module.
+src/audio/tutorial-readout.mp3  Narrated tutorial audio for the Read Out Loud player.
+README.md / CASE_STUDY.md / PERCHANCE.md / LICENSE   repo docs (this file first).
+```
+
+## The theory
+
+See [CASE_STUDY.md](CASE_STUDY.md) for the full write-up. In short:
+
+**Theorem of Dual-Encoder Asymmetric Attention Isolation.** In hybrid diffusion
+architectures with parallel CLIP L (77-token ceiling) and T5 XXL (512-token
+ceiling) encoders, a non-semantic single-byte alternating ASCII delimiter of
+length N between a subject prompt S and a closing modifier M isolates subject
+geometry from environmental rendering while amplifying modifier salience. The
+`/\` pairs evade BPE / SentencePiece merge rules without multi-byte UTF-8
+fragmentation or semantic bias, acting as a neutral cross-attention buffer that
+prevents attribute bleeding while parking M next to the end-of-sequence marker
+for maximum recency weighting.
+
+**Boundary formula:**
+
+```text
+|S| + |M| + 2N + 1 <= 512
+```
+
+with `|S| >= 77` saturating CLIP L with structural geometry and
+`2N + 1 <= 4 * (|S| + |M|)` preserving the semantic signal-to-noise ratio.
+Exceeding 512 truncates M; exceeding the 4-to-1 delimiter ratio saturates cross
+attention with structural noise (coherence collapse, linear artifacting).
+
+Related techniques: **Cross-Attention Seam Mixing** (adding/stripping seam
+characters perturbs T5 positional encodings to blend or isolate concepts) and
+**Character-Level Ablation** (character-by-character deletion re-cuts subword
+token boundaries for richer textures).
+
+## Usage
+
+1. Type the subject into **Prompt — Subject S**.
+2. Set **Injector Strength** (N). Watch the spacer preview and token counts.
+3. Optionally type wrap-up text or pick **painter / atmosphere presets** (M).
+4. Pick **Aspect** size (default 512x512) and **Amount** of images (default 1).
+5. Hit **Generate Artwork** on Perchance, or **Copy Final Prompt** in static mode.
+
+In-app: **What is This ❔** opens the theorem; the **TL;DR quick start** link
+inside it pops open the same steps.
+
+## Static preview (GitHub Pages)
+
+No build step. Serve the repo root over HTTP(S) — e.g. `npx serve .` — and open
+`index.html`. `src/pages-host.js` detects the non-Perchance host and switches the
+generate button to clipboard-copy mode automatically. Opening the file directly
+via `file://` also renders, but ES-module loading of `src/` requires HTTP(S) in
+most browsers, so prefer a local server.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

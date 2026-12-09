@@ -1,0 +1,349 @@
+<div id="injectorApp">
+  <div class="topbar"><strong class="topbar-title">Padded /\ Injection Theorem by YouMake•Si</strong><a class="topbar-mascot" href="https://perchance.org/sinfinite" rel="noopener noreferrer" target="_blank">👤 Mascot</a></div>
+  <div class="layout">
+    <!-- LEFT -->
+    <div class="col-left">
+      <label class="fld-label" for="mainPrompt">Prompt — Subject S</label>
+      <textarea id="mainPrompt" class="prompt-box" rows="4" placeholder="Main subject paragraph..."></textarea>
+
+      <div class="injector-card">
+        <div class="card-title-row">
+          <div class="card-title">Attention Injector (Token Dilution)</div>
+          <button id="theoryPipBtn" class="pip-btn" type="button">What is This ❔</button>
+        </div>
+
+        <div id="theoryPip" class="theory-pip" hidden>
+          <p class="theory-tldr-row"><a href="#" id="tldrLink" class="tldr-link">TL;DR quick start ▸</a></p>
+          <div id="tldrModule" class="tldr-module" hidden>
+            <div class="tldr-title"><span>Quick start</span><a href="#" id="tldrClose" class="tldr-close">close ✕</a></div>
+            <div class="readaloud-row">
+              <span class="readaloud-label" id="readAloudLabel">♿ Read Out Loud 🔈</span>
+              <audio id="tutorialReadAloud" controls preload="none" src="src/audio/tutorial-readout.mp3" aria-labelledby="readAloudLabel"></audio>
+            </div>
+            <ol>
+              <li>Type your subject in Prompt S — one clear sentence.</li>
+              <li>Set Injector Strength N — start at 3, raise for stronger separation.</li>
+              <li>Optional: add atmosphere in Wrap-up M or tap a preset. Empty M keeps single-ended padding.</li>
+              <li>Pick Aspect and Amount, then hit Generate Artwork.</li>
+              <li>Remix the seam: erase a few delimiter chars to blend, type them back to isolate, then generate again.</li>
+              <li>Keep Total at or under 512 in the Debug Inspector.</li>
+              <li>Save a keeper with Save to Quick — one click on its tile reloads that exact setup and generates again.</li>
+              <li>Tap a tile's gear to rename it, set its colors, edit its saved prompt, or Backup / Restore / Copy Prompt / Delete it.</li>
+            </ol>
+          </div>
+          <div class="theory-head">Theorem of Dual Encoder Asymmetric Attention Isolation</div>
+          <p>In hybrid diffusion architectures utilizing parallel CLIP L (77 token ceiling) and T5 XXL (512 token ceiling) text encoders, inserting a non semantic, single byte alternating ASCII delimiter sequence of length N between an opening subject prompt S and a closing stylistic modifier M isolates subject geometry from environmental rendering while amplifying modifier salience.</p>
+          <p>Because alternating ASCII pairs such as /\ evade Byte Pair Encoding and SentencePiece merge rules without incurring multi byte UTF 8 fragmentation or semantic training bias, they act as a neutral cross attention buffer that prevents attribute bleeding between S and M while positioning M directly adjacent to the end of sequence marker for maximum recency weighting.</p>
+          <p>Boundary condition: P = S + Delimiter(N) + M must satisfy (S + M + 2N + 1) at or under 512 tokens, where S at or above 77 fully saturates CLIP L with structural subject geometry and (2N + 1) at or under 4 times (S + M) maintains the semantic signal to noise ratio. Exceeding 512 forces T5 XXL to truncate the trailing modifier M; exceeding the four to one delimiter ratio saturates cross attention with structural noise, causing coherence collapse and linear artifacting.</p>
+          <p class="theory-use">How to use: type the subject in Prompt S, set strength N, optionally type atmosphere in Wrap-up M. Blank wrap-up keeps single-ended padding (S + delimiter). Any wrap-up text activates the sandwich (S + delimiter + M) with newline separators.</p>
+          <div class="theory-head">Cross Attention Seam Mixing and Character Ablation</div>
+          <p>Joining two separate prompts around the delimiter turns the middle seam into a live latent space mixer. Incrementally adding or stripping characters at the seam perturbs T5 positional encodings, blending both concepts together or isolating them on demand. Deleting character by character re-cuts subword tokenization boundaries, unlocking denser textures and detail passages beyond standard Flux defaults.</p>
+          <p class="theory-use">Try it: generate once, then erase a few seam characters and generate again to ablate toward raw texture, or type a few characters back in to mix the wrap-up concept forward.</p>
+          <div class="theory-head">Fork Changes — Final Iteration</div>
+          <p>Copy Prompt copies the pure built prompt only (S + delimiter + M, no headers, no JSON), so it pastes cleanly into any image tool with no Perchance curly-brace errors. Backup still saves the full profile (name, colors, S / N / M, aspect, amount, edited-prompt override) as a downloadable text file for Restore. Restore accepts a Backup file or text, or a plain prompt paste — plain text becomes that button's prompt override and keeps its other settings.</p>
+          <p class="theory-use">Use it: Copy Prompt to reuse art elsewhere; Backup to archive or share a style; Restore to load either format back into a tile.</p>
+        </div>
+
+        <label class="fld-label small" for="slashLevel">Injector Strength (/\ count):</label>
+        <input id="slashLevel" type="range" min="1" max="20" step="1" value="10" />
+        <div class="ticks">
+          <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span>
+        </div>
+        <div id="levelLabel" class="level-label">Level 10: 200x /\</div>
+
+        <div class="fld-label small" id="spacerPreviewLabel">Appended Token Spacer Preview (200 x /\):</div>
+        <div id="spacerPreview" class="spacer-preview">/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\</div>
+
+        <div class="info-box">
+          <span class="info-icon">ⓘ</span>
+          <span>Level 1 = 20x, Level 2 = 40x … Level 20 = 400x /\ . Neutral ASCII token injection for T5 text encoder padding optimization.</span>
+        </div>
+      </div>
+
+      <label class="fld-label wrap-label" for="wrapUpPrompt">Wrap-up / Atmosphere <span class="opt-tag">optional closing modifier M</span></label>
+      <div class="preset-row">
+        <select id="stylePreset">
+          <option value="">+ Add Painter / Render Style...</option>
+          <option value="heavy impasto oil painting, visible palette knife brushstrokes">Impasto Oil</option>
+          <option value="cinematic 35mm film grain, anamorphic lens flare, moody chiaroscuro">35mm Cinematic</option>
+          <option value="retro 1980s airbrush illustration, chrome highlights, synthwave glow">80s Airbrush</option>
+          <option value="high-contrast monochromatic noir ink wash, dramatic rim lighting">Noir Ink Wash</option>
+        </select>
+        <select id="atmospherePreset">
+          <option value="">+ Add Atmosphere / Lighting...</option>
+          <option value="night street rain, wet asphalt reflections, volumetric neon fog">Night Street Rain</option>
+          <option value="golden hour rim light, floating dust motes, warm backlit haze">Golden Hour Haze</option>
+          <option value="overcast storm clouds, cold blue ambient bounce, crisp micro-detail">Stormy Overcast</option>
+          <option value="bioluminescent twilight, deep indigo shadows, glowing mist">Bioluminescent Mist</option>
+        </select>
+        <select id="aspectPreset">
+          <option value="512x512" selected>Aspect 512x512 Square (default)</option>
+          <option value="512x768">Aspect 512x768 Portrait</option>
+          <option value="768x512">Aspect 768x512 Landscape</option>
+          <option value="768x768">Aspect 768x768 Large</option>
+        </select>
+        <select id="amountPreset">
+          <option value="1" selected>Amount 1 image (default)</option>
+          <option value="2">Amount 2 images</option>
+          <option value="3">Amount 3 images</option>
+          <option value="4">Amount 4 images</option>
+        </select>
+      </div>
+      <textarea id="wrapUpPrompt" class="prompt-box wrap-box" rows="2" placeholder="Optional atmosphere / wrap up descriptors..."></textarea>
+
+      <label class="toggle-row">
+        <span class="switch"><input id="autoAppendToggle" type="checkbox" checked /><span class="track"><span class="knob"></span></span></span>
+        <span>Auto-append to prompt</span>
+      </label>
+
+      <button id="generateBtn" class="gen-btn">Generate Artwork</button>
+
+      <div id="quickGrid" class="quick-grid">
+        <div class="quick-slot no-edit"><button id="quickSaveBtn" type="button" class="quick-btn">📌 Save<br>to Quick</button></div>
+        <div id="quickWipeTile" class="quick-slot no-edit"><button id="quickWipeBtn" type="button" class="quick-btn quick-danger">🚫 Delete<br>History</button></div>
+      </div>
+      <div id="quickEdit" class="quick-edit" hidden>
+        <button id="quickEditDone" type="button" class="save-close-btn">💾 Save &amp; Close</button>
+        <h3 class="quick-edit-title">Customize style <span id="quickEditTitle">1</span></h3>
+        <div class="quick-edit-namerow">
+          <div class="quick-edit-namewrap"><label for="quickNameInput">Button name:</label><input id="quickNameInput" class="form-input" type="text" maxlength="24" placeholder="Quick style name"></div>
+          <label class="quick-edit-color">Text<br><input id="quickTextInput" type="color" value="#ffffff"></label>
+          <label class="quick-edit-color">Border<br><input id="quickBorderInput" type="color" value="#ffffff"></label>
+        </div>
+        <div class="quick-edit-promptwrap">
+          <label for="quickPromptInput">Prompt — same text as Copy Prompt; edit it, Save &amp; Close keeps it with this button:</label>
+          <textarea id="quickPromptInput" class="form-input" rows="4" placeholder="Saved prompt text..."></textarea>
+        </div>
+        <div class="quick-edit-btnrow">
+          <button id="quickBackupBtn" type="button" class="backup-button">📤 Backup</button>
+          <button id="quickRestoreBtn" type="button" class="backup-button">📥 Restore</button>
+          <button id="quickCopyBtn" type="button" class="backup-button">📋 Copy Prompt</button>
+          <button id="quickEditDelete" type="button" class="backup-button custom-delete-btn">🗑️ Delete</button>
+        </div>
+        <div id="quickRestoreBox" hidden>
+          <label for="quickRestoreText">Paste a style Backup (or a plain prompt) below, then Load:</label>
+          <textarea id="quickRestoreText" class="form-input" placeholder="Paste Backup text or plain prompt here..."></textarea>
+          <div class="quick-edit-btnrow">
+            <button id="quickRestoreLoad" type="button" class="backup-button">⬇️ Load</button>
+            <button id="quickRestoreCancel" type="button" class="backup-button">✖️ Cancel</button>
+          </div>
+          <div class="quick-restore-file"><a href="#" id="quickRestoreFile">...or load a backup file instead</a></div>
+        </div>
+      </div>
+      <div id="quickMsg" class="quick-msg" hidden></div>
+
+      <div class="final-box">
+        <div class="fld-label small muted">Final Evaluated Prompt Preview</div>
+        <div id="finalPromptPreview" class="final-preview"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col-right">
+      <div class="img-frame">
+        <div id="imgBadge" class="img-badge">Flux.1 (Dev) + 200x /\ Injector</div>
+        <div id="imgPlaceholder" class="img-placeholder"><span>Your artwork will appear here.<br />Set strength, then hit Generate.</span></div>
+        <img id="outputImg" hidden alt="generated artwork" />
+        <div id="imgLoading" class="img-loading" hidden><span class="spinner"></span><span id="imgLoadingText">Generating… (10–40s)</span></div>
+      </div>
+      <div id="imgStrip" class="img-strip" hidden></div>
+      <div class="debug-bar">
+        <div class="debug-title">Prompt Debug Inspector</div>
+        <div class="debug-counts">
+          <span>Subject S: <b id="baseTokens">0 tokens</b></span>
+          <span>Injector Appendix: <b id="injectorTokens">200 tokens</b></span>
+          <span>Wrap-up M: <b id="wrapTokens">0 tokens</b></span>
+          <span>Total: <b id="totalTokens">0 tokens</b></span>
+        </div>
+        <div class="debug-actions">
+          <button id="saveImgBtn" type="button" disabled>💾 Save Image</button>
+          <button id="copyPromptBtn" type="button">✂️ Copy Prompt</button>
+        </div>
+        <div id="boundWarn" class="bound-warn" hidden></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer id="pageFooter">
+  <center>
+    <div>
+      <a class="foot-btn" href="https://poe.com/youmakeai" style="padding:8px 12px;font-size:12px;" rel="noopener noreferrer" target="_blank">WWW•YOUMAKE•SI</a>
+    </div><br>
+    <hr><br>
+    <a class="foot-btn" href="https://poe.com/Corporate-Coder" style="padding:12px 20px;font-size:12px;" rel="noopener noreferrer" target="_blank">\[ Corporate Coder \]</a>
+    <br><br>
+    <strong>Not Getting The AI Art You Wanted?</strong><br>
+    Try the Prompt support on our <a href="https://poe.com/youmakeai" rel="noopener noreferrer" target="_blank"><strong><u>POE</u></strong></a>
+    <br>
+    <sub class="foot-muted">This is an AI fan site; we are NOT endorsed by,<br>NOR affiliated with any of the following companies:</sub>
+    <h4 style="font-size:12px;font-weight:normal;margin-top:1rem;" class="foot-muted">
+        <a href="https://perchance.org/privacy-policy" rel="noopener noreferrer" target="_blank">Perchance Privacy</a> |
+        <a href="https://poe.com/pages/privacy" rel="noopener noreferrer" target="_blank">Poe Privacy</a><br>
+        <a href="https://facebook.com/policies_center/" rel="noopener noreferrer" target="_blank">Meta TOS</a> |     <a href="https://openai.com/policies/terms-of-use/" rel="noopener noreferrer" target="_blank">OpenAI TOS</a> |
+        <a href="https://stability.ai/tos-api-ds" rel="noopener noreferrer" target="_blank">Stability AI TOS</a><br>
+        <a href="https://bfl.ai/legal/terms-of-service" rel="noopener noreferrer" target="_blank">BFL/Flux TOS</a>
+    </h4>
+    <hr style="margin-top:1rem;">
+    <p class="foot-muted">🌑cc0 - Policy→\{<a href="https://youmake.si/" rel="noopener noreferrer" target="_blank">YouMake.SI</a>\}←Opensource</p>
+  </center>
+</footer>
+
+<style>
+  body { background: #0b1220 !important; color: #e2e8f0 !important; text-align: left !important; }
+  #pageFooter { display: block; background: #0f2438; border: 1px solid #14b8a6; border-radius: 10px; box-shadow: 0 0 0 1px rgba(20,184,166,.25), 0 8px 28px rgba(0,0,0,.4); color: #e2e8f0; padding: 18px 14px; margin: 18px auto 8px; max-width: 800px; width: calc(100% - 20px); box-sizing: border-box; text-align: center; }
+  #pageFooter hr { border: none; border-top: 1px solid #1e3a52; opacity: .8; }
+  #pageFooter a { color: #7dd3fc; }
+  #pageFooter .foot-muted { color: #94a3b8; }
+  #pageFooter .foot-btn { display: inline-block; text-decoration: none; font-weight: bold; background: linear-gradient(180deg, #6366f1, #4f46e5); color: #fff; border: 1px solid #818cf8; border-radius: 8px; box-shadow: 0 8px 28px rgba(0,0,0,.4); }
+  #injectorApp { max-width: 800px; margin: 0 auto; padding: 10px 24px 30px; text-align: left; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #e2e8f0; background: transparent; }
+  #injectorApp .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; color: #cbd5e1; font-size: .9em; line-height: 1.4; padding: 8px 0 14px; border-bottom: 1px solid #1e293b; margin-bottom: 16px; overflow-wrap: break-word; }
+  #injectorApp .topbar-title { font-weight: 800; color: #f1f5f9; }
+  #injectorApp .topbar-mascot { flex-shrink: 0; background: rgba(99,102,241,.15); color: #c7d2fe; border: 1px solid #6366f1; border-radius: 999px; padding: 4px 12px; font-size: .72em; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
+  #injectorApp .topbar-mascot:hover { background: rgba(99,102,241,.35); color: #fff; }
+  #injectorApp .layout { display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+  #injectorApp .col-left, #injectorApp .col-right { width: 100%; flex-basis: auto; min-width: 0; }
+  #injectorApp .col-left { display: flex; flex-direction: column; min-width: 0; }
+  #injectorApp .col-right { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+  @media (max-width: 860px) {
+    #injectorApp { padding: 8px 20px 24px; }
+    #injectorApp .layout { flex-direction: column; gap: 16px; }
+    #injectorApp .col-left, #injectorApp .col-right { width: 100%; flex-basis: auto; }
+    #injectorApp .topbar { font-size: .8em; }
+    #injectorApp .img-frame { min-height: 280px; }
+    #injectorApp .ticks { font-size: .66em; }
+    #injectorApp .spacer-preview { font-size: .76em; -webkit-overflow-scrolling: touch; }
+    #injectorApp .img-badge { font-size: .66em; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+  #injectorApp .fld-label { display: block; font-size: .82em; font-weight: 600; color: #e2e8f0; margin: 0 0 6px; }
+  #injectorApp .fld-label.small { font-size: .8em; color: #cbd5e1; }
+  #injectorApp .fld-label.muted { color: #94a3b8; }
+  #injectorApp .prompt-box { width: 100%; box-sizing: border-box; background: #0f1f33; border: 1px solid #334155; border-radius: 8px; color: #e2e8f0; padding: 10px 12px; font-size: .92em; line-height: 1.45; resize: vertical; min-height: 88px; }
+  #injectorApp .prompt-box:focus { outline: none; border-color: #6366f1; }
+  #injectorApp .injector-card { margin-top: 16px; background: #0f2438; border: 1px solid #14b8a6; border-radius: 10px; padding: 14px 14px 12px; box-shadow: 0 0 0 1px rgba(20,184,166,.25), 0 8px 28px rgba(0,0,0,.4); }
+  #injectorApp .card-title { font-weight: 700; font-size: .95em; margin-bottom: 0; color: #f1f5f9; }
+  #injectorApp .card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  #injectorApp .pip-btn { flex-shrink: 0; background: rgba(99,102,241,.15); color: #c7d2fe; border: 1px solid #6366f1; border-radius: 999px; padding: 4px 12px; font-size: .72em; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  #injectorApp .pip-btn:hover { background: rgba(99,102,241,.35); color: #fff; }
+  #injectorApp .theory-pip { background: #0b1a2c; border: 1px solid #1e3a52; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: .76em; line-height: 1.55; color: #cbd5e1; max-height: 280px; overflow-y: auto; }
+  #injectorApp .theory-pip p { margin: 0 0 8px; }
+  #injectorApp .theory-head { font-weight: 700; color: #f1f5f9; margin-bottom: 8px; font-size: 1.02em; }
+  #injectorApp .theory-use { color: #7dd3fc; }
+  #injectorApp .theory-tldr-row { margin: 0 0 8px; }
+  #injectorApp .tldr-link { color: #a5b4fc; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  #injectorApp .tldr-link:hover { color: #fff; }
+  #injectorApp .tldr-module { background: #0f2438; border: 1px solid #6366f1; border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; box-shadow: 0 8px 28px rgba(0,0,0,.4); }
+  #injectorApp .tldr-title { display: flex; align-items: center; justify-content: space-between; font-weight: 700; color: #f1f5f9; margin-bottom: 6px; font-size: 1em; }
+  #injectorApp .tldr-close { color: #a5b4fc; font-weight: 600; font-size: .86em; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  #injectorApp .tldr-close:hover { color: #fff; }
+  #injectorApp .tldr-module ol { margin: 0; padding-left: 20px; }
+  #injectorApp .tldr-module li { margin: 0 0 6px; color: #e2e8f0; }
+  #injectorApp .readaloud-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #0b1a2c; border: 1px solid #1e3a52; border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; }
+  #injectorApp .readaloud-label { font-weight: 700; color: #f1f5f9; font-size: .92em; }
+  #injectorApp .readaloud-row audio { flex: 1 1 220px; max-width: 100%; height: 32px; }
+  #injectorApp .wrap-label { margin-top: 14px; }
+  #injectorApp .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+  #injectorApp .preset-row select { flex: 1 1 160px; min-width: 0; max-width: 100%; background: #0f1f33; border: 1px solid #334155; border-radius: 8px; color: #e2e8f0; padding: 8px 10px; font-size: .82em; text-overflow: ellipsis; }
+  #injectorApp .opt-tag { font-weight: 400; font-size: .88em; color: #94a3b8; }
+  #injectorApp .wrap-box { min-height: 52px; }
+  #injectorApp .final-preview .tail { color: #fbbf24; }
+  #injectorApp .bound-warn { margin-top: 8px; font-size: .74em; line-height: 1.45; color: #fca5a5; background: rgba(127,29,29,.35); border: 1px solid #7f1d1d; border-radius: 6px; padding: 6px 10px; }
+  #injectorApp input[type="range"] { width: 100%; accent-color: #6366f1; margin: 4px 0 2px; }
+  #injectorApp .ticks { position: relative; height: 16px; margin: 0 8px; padding: 0; font-size: .72em; color: #94a3b8; }
+  #injectorApp .ticks span { position: absolute; top: 0; transform: translateX(-50%); }
+  #injectorApp .ticks span:nth-child(1) { left: 0%; }
+  #injectorApp .ticks span:nth-child(2) { left: 5.26%; }
+  #injectorApp .ticks span:nth-child(3) { left: 10.53%; }
+  #injectorApp .ticks span:nth-child(4) { left: 15.79%; }
+  #injectorApp .ticks span:nth-child(5) { left: 21.05%; }
+  #injectorApp .ticks span:nth-child(6) { left: 26.32%; }
+  #injectorApp .ticks span:nth-child(7) { left: 31.58%; }
+  #injectorApp .ticks span:nth-child(8) { left: 36.84%; }
+  #injectorApp .ticks span:nth-child(9) { left: 42.11%; }
+  #injectorApp .ticks span:nth-child(10) { left: 47.37%; }
+  #injectorApp .ticks span:nth-child(11) { left: 52.63%; }
+  #injectorApp .ticks span:nth-child(12) { left: 57.89%; }
+  #injectorApp .ticks span:nth-child(13) { left: 63.16%; }
+  #injectorApp .ticks span:nth-child(14) { left: 68.42%; }
+  #injectorApp .ticks span:nth-child(15) { left: 73.68%; }
+  #injectorApp .ticks span:nth-child(16) { left: 78.95%; }
+  #injectorApp .ticks span:nth-child(17) { left: 84.21%; }
+  #injectorApp .ticks span:nth-child(18) { left: 89.47%; }
+  #injectorApp .ticks span:nth-child(19) { left: 94.74%; }
+  #injectorApp .ticks span:nth-child(20) { left: 100%; }
+  #injectorApp .level-label { text-align: center; font-size: .75em; color: #7dd3fc; margin: 2px 0 12px; }
+  #injectorApp .spacer-preview { background: #0b1a2c; border: 1px solid #1e3a52; border-radius: 6px; padding: 8px 10px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82em; color: #e2e8f0; overflow-x: auto; white-space: nowrap; }
+  #injectorApp .info-box { margin-top: 10px; display: flex; gap: 8px; background: rgba(148,163,184,.12); border: 1px solid rgba(148,163,184,.2); border-radius: 8px; padding: 8px 10px; font-size: .75em; line-height: 1.45; color: #cbd5e1; }
+  #injectorApp .info-icon { flex-shrink: 0; }
+  #injectorApp .toggle-row { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; font-size: .88em; cursor: pointer; user-select: none; }
+  #injectorApp .switch { position: relative; width: 42px; min-width: 42px; height: 23px; display: inline-block; }
+  #injectorApp .switch input { opacity: 0; width: 100%; height: 100%; position: absolute; margin: 0; cursor: pointer; z-index: 2; }
+  #injectorApp .switch .track { position: absolute; inset: 0; background: #334155; border-radius: 999px; transition: background .2s; }
+  #injectorApp .switch .knob { position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: left .2s; }
+  #injectorApp .switch input:checked + .track { background: #6366f1; }
+  #injectorApp .switch input:checked + .track .knob { left: 22px; }
+  #injectorApp .gen-btn { width: 100%; background: linear-gradient(180deg, #6366f1, #4f46e5); color: #fff; border: 1px solid #818cf8; border-radius: 8px; padding: 12px; font-size: .95em; font-weight: 700; cursor: pointer; }
+  #injectorApp .gen-btn:hover:not(:disabled) { filter: brightness(1.1); }
+  #injectorApp .gen-btn:disabled { opacity: .6; cursor: wait; }
+  #injectorApp .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; align-items: stretch; }
+  #injectorApp .quick-slot { position: relative; display: block; background: #0f2438; border: 1px solid #14b8a6; border-radius: 14px; padding: 26px 10px 10px; box-shadow: 0 0 0 1px rgba(20,184,166,.25), 0 8px 28px rgba(0,0,0,.4); min-width: 0; box-sizing: border-box; overflow: hidden; }
+  #injectorApp .quick-slot.no-edit { padding: 10px; }
+  #injectorApp .quick-btn { display: block; width: 100%; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: linear-gradient(180deg, #6366f1, #4f46e5); color: #fff; border: 1px solid #818cf8; border-radius: 999px; padding: 8px 16px; cursor: pointer; font-size: .82em; font-weight: 600; box-shadow: 0 8px 28px rgba(0,0,0,.4); box-sizing: border-box; }
+  #injectorApp .quick-btn:hover:not(:disabled) { filter: brightness(1.1); }
+  #injectorApp .quick-slot.no-edit .quick-btn { white-space: normal; line-height: 1.25; }
+  #injectorApp .quick-gear { position: absolute; top: 4px; right: 4px; padding: 2px 8px; margin: 0; font-size: .8em; opacity: .95; background: rgba(99,102,241,.15); color: #c7d2fe; border: 1px solid #6366f1; border-radius: 999px; cursor: pointer; }
+  #injectorApp .quick-gear:hover { background: rgba(99,102,241,.35); color: #fff; }
+  #injectorApp .quick-danger.armed { background: rgba(127,29,29,.7); color: #fff; border-color: #fca5a5; }
+  #injectorApp .quick-danger:disabled { opacity: .45; cursor: not-allowed; }
+  #injectorApp .quick-msg { margin-top: 8px; font-size: .78em; line-height: 1.45; color: #7dd3fc; }
+  #injectorApp .quick-edit { margin-top: 8px; background: #0f2438; border: 1px solid #14b8a6; border-radius: 14px; padding: 22px; color: #e2e8f0; box-shadow: 0 0 0 1px rgba(20,184,166,.25), 0 8px 28px rgba(0,0,0,.4); }
+  #injectorApp .quick-edit[hidden] { display: none; }
+  #injectorApp .save-close-btn { position: -webkit-sticky; position: sticky; top: 10px; display: flex; align-items: center; justify-content: center; margin-left: auto; margin-right: 0; margin-top: 0; z-index: 5; background: linear-gradient(180deg, #6366f1, #4f46e5); color: #fff; border: 1px solid #818cf8; border-radius: 999px; padding: 10px 22px; width: auto; cursor: pointer; font-weight: bold; box-shadow: 0 8px 28px rgba(0,0,0,.4); }
+  #injectorApp .save-close-btn:hover { filter: brightness(1.1); }
+  #injectorApp .quick-edit-title { color: #f1f5f9; font-size: 1em; margin: 10px 0 8px; font-weight: 700; }
+  #injectorApp .quick-edit-namerow { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
+  #injectorApp .quick-edit-namewrap { flex: 1; min-width: 0; }
+  #injectorApp .quick-edit-namewrap label { display: block; font-size: .8em; color: #e2e8f0; margin-bottom: 4px; }
+  #injectorApp .form-input { background: #0f1f33; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 8px; box-sizing: border-box; }
+  #injectorApp #quickNameInput { width: 100%; }
+  #injectorApp .quick-edit-color { font-size: .8em; text-align: center; white-space: nowrap; color: #e2e8f0; }
+  #injectorApp .quick-edit-color input[type="color"] { width: 44px; height: 30px; padding: 2px; border: 1px solid #334155; border-radius: 8px; background: #0f1f33; cursor: pointer; }
+  #injectorApp .quick-edit-promptwrap { margin-top: 10px; }
+  #injectorApp .quick-edit-promptwrap label { display: block; font-size: .85em; margin-bottom: 4px; }
+  #injectorApp #quickPromptInput { width: 100%; min-height: 88px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82em; line-height: 1.45; white-space: pre-wrap; }
+  #injectorApp .quick-edit-btnrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  #injectorApp .backup-button { background: rgba(99,102,241,.15); color: #c7d2fe; border: 1px solid #6366f1; border-radius: 999px; padding: 8px 16px; cursor: pointer; width: auto; margin: 3px; font-size: .8em; font-weight: 600; }
+  #injectorApp .backup-button:hover { background: rgba(99,102,241,.35); color: #fff; }
+  #injectorApp #quickRestoreBox { margin-top: 8px; }
+  #injectorApp #quickRestoreBox label { display: block; font-size: .85em; margin-bottom: 4px; }
+  #injectorApp #quickRestoreText { width: 100%; min-height: 56px; }
+  #injectorApp .quick-restore-file { margin-top: 6px; font-size: .85em; }
+  #injectorApp .quick-restore-file a { color: #7dd3fc; }
+  #injectorApp .final-box { margin-top: 12px; background: #0f1a2c; border: 1px solid #243449; border-radius: 8px; padding: 10px 12px; }
+  #injectorApp .final-preview { font-size: .84em; line-height: 1.5; color: #cbd5e1; white-space: pre-wrap; word-break: break-word; font-family: system-ui, sans-serif; }
+  #injectorApp .final-preview .inj { color: #7dd3fc; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  #injectorApp .col-right { display: flex; flex-direction: column; gap: 0; }
+  #injectorApp .img-frame { position: relative; background: #0b1526; border: 1px solid #243449; border-radius: 10px; overflow: hidden; min-height: 420px; display: flex; align-items: center; justify-content: center; }
+  #injectorApp .img-badge { position: absolute; top: 10px; right: 10px; background: rgba(15,23,42,.85); border: 1px solid #334155; color: #e2e8f0; font-size: .72em; padding: 4px 10px; border-radius: 999px; z-index: 3; }
+  #injectorApp .img-placeholder { color: #64748b; text-align: center; font-size: .88em; line-height: 1.6; padding: 30px; }
+  #injectorApp .img-strip { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 2px 0; }
+  #injectorApp .img-strip[hidden] { display: none; }
+  #injectorApp .img-strip img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; }
+  #injectorApp .img-strip img.sel { border-color: #6366f1; }
+  #injectorApp #outputImg { width: 100%; height: auto; display: block; }
+  #injectorApp .img-loading { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; background: rgba(11,21,38,.78); color: #e2e8f0; font-size: .9em; z-index: 2; }
+  #injectorApp .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #334155; border-top-color: #6366f1; animation: injSpin 0.9s linear infinite; }
+  @keyframes injSpin { to { transform: rotate(360deg); } }
+  #injectorApp .debug-bar { background: #334155; border-radius: 0 0 10px 10px; margin-top: -2px; padding: 10px 14px 12px; border: 1px solid #243449; border-top: none; }
+  #injectorApp .debug-title { font-size: .82em; font-weight: 600; color: #e2e8f0; margin-bottom: 6px; }
+  #injectorApp .debug-counts { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .76em; color: #cbd5e1; }
+  #injectorApp .debug-counts b { color: #f1f5f9; }
+  #injectorApp .debug-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  #injectorApp .debug-actions button { flex: 1 1 140px; background: rgba(99,102,241,.15); color: #c7d2fe; border: 1px solid #6366f1; border-radius: 8px; padding: 8px 10px; font-size: .8em; font-weight: 600; cursor: pointer; }
+  #injectorApp .debug-actions button:hover:not(:disabled) { background: rgba(99,102,241,.35); color: #fff; }
+  #injectorApp .debug-actions button:disabled { opacity: .45; cursor: not-allowed; }
+</style>
+
+<script type="module" src="src/pages-host.js"></script>
+
+
