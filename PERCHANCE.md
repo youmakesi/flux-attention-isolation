@@ -48,10 +48,10 @@ uses brackets via JS text), and static, token, and help copy avoids brackets.
 ### src/ split
 
 - `src/attention-injector.js` — pure functions only (assembly, word counting,
-  preset-value merge (12 painter/render styles, 11 atmosphere/lighting presets), `computeBudget` with the `|S| + |M| + 2N + 1 <= 512`
+  preset-value merge (11 chronological camera / era formats plus atmosphere suffixes), `computeBudget` with the `|S| + |M| + 2N + 1 <= 1024`
   ceiling check). Importable anywhere, including off Perchance.
 - `src/pages-host.js` — imports the pure module, wires the DOM listed above,
-  owns modal + preset + preview + generate/copy behavior (including the TLDR
+  owns modal + preset + preview + generate/copy behavior with Dev 1-image lock plus timer plus quota (including the TLDR
   tutorial module toggle, the Engine selector plus Aspect and Amount controls,
   and the edge-to-edge 6-slot results filmstrip (full-width flex row, proportional thumbnails at 70px, bottom clearance above the Debug Inspector)), static-host idle boot (spinner hidden,
   no loading text), the static free-Schnell notice with Perchance link, the
@@ -59,7 +59,7 @@ uses brackets via JS text), and static, token, and help copy avoids brackets.
   auto-opens and focuses the input when Dev is picked tokenless, `?`
   pip and How to get card with 2026 Fine-grained plus Inference Providers
   steps, HF settings button), engine-routed Generate (Schnell native via
-  `root.generateImage`, Dev via FLUX.1-dev router POST with width/height, blobs
+  `root.generateImage`, Dev via single-image Space gradio POST plus fal-ai fallback with live elapsed plus 24h total and 40-minute cap plus one-time confirm
   into filmstrip and Save workflow), and exposes the
   `window.__injector` / `window.appendPreset` compat handles.
 
@@ -87,8 +87,10 @@ uses brackets via JS text), and static, token, and help copy avoids brackets.
 
 1. `page_refresh` — expect zero `perchanceErrors`.
 2. `window.__injector` present; `buildFinalPrompt('cute cat','misty',1,true)`
-   returns exactly `S + "\\n" + appendix + "\\n" + M` (verified by strict
-   equality); empty wrap-up gives `S + "\\n" + appendix`.
+   returns exactly head + real newline (0x0A) + appendix + tail, where the appendix
+   itself ends in literal backslash + n + one ASCII space (0x5C 0x6E 0x20,
+   no 0x0A); empty wrap-up
+   gives head + real newline + appendix.
 3. Empty wrap-up → single-ended fallback; auto-append off → no delimiter.
 4. Preset dropdown appends with `", "` separation, resets to placeholder, and
    updates the token counts (delimiter engages automatically); style now offers 8mm Retro Vintage, 100mm Studio Portrait, 16mm Indie Cinema, Polaroid Instant, Photorealistic Raw, 3D Octane Render, 90s Anime Cel, Cyberpunk Digital Concept, and atmosphere now offers Studio Softbox Lighting, Crisp Daylight Sun, Blue Hour Twilight, Moody Rim Light, Neon Cyberpunk Glow, Warm Candlelight, Diffused Foggy Morning.
@@ -112,11 +114,11 @@ uses brackets via JS text), and static, token, and help copy avoids brackets.
    wipe uses two-tap arm and clears only the quicks key with no reload.
 6. Desktop (1280px) side-by-side + mobile (390px) stacked snapshots, no
    horizontal overflow (`scrollWidth <= innerWidth`).
-8. Engine: `modelPreset` Schnell uses native `root.generateImage`; Dev with a saved
-   `hf_...` token POSTs to the FLUX.1-dev router with width/height and renders blobs
-   into `imgStrip` with Save enabled; Dev without a token copies via
+8. Engine: `modelPreset` Schnell uses native `root.generateImage` batch 1-6 warning-free with live elapsed timer and finished log; Dev with a saved
+   `hf_...` token is locked to 1 image via Space gradio POST plus fal-ai fallback and renders URL
+   into `imgStrip` with Save enabled plus live elapsed plus 24h total and 40-minute warning plus one-time confirm; Dev without a token copies via
    `copyFinalPrompt` with a Paste-a-token hint. Badge reads Schnell or Dev plus
-   count and resolution.
+   count and resolution. Status readout shows lock message on Dev.
 9. Static boot stays idle: `imgLoading` hidden with `display:none`, no loading
    text triggered, canvas clean. Static defaults to Dev; without a token it shows
    `staticNotice` with Perchance link (`target=_blank`) and Generate copies.

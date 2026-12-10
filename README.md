@@ -13,19 +13,19 @@ P = S + Delimiter(N) + M
 ```
 
 where `Delimiter(N)` is `"/\"` repeated `N * 20` times
-(level 1 = 20 pairs, level 20 = 400 pairs).
+(level 1 = 20 pairs, level 50 = 1000 pairs).
 Leaving the wrap-up box empty falls back to single-ended padding (`S + delimiter`).
 
 ## Features
 
-- **Injector strength slider (1–20)** — 20x pairs per level, live spacer preview.
+- **Injector strength slider (1–50)** — 20x pairs per level, live spacer preview.
 - **Sandwich layout** — `S + delimiter + M` assembled automatically; delimiter
   stays strictly between subject and closing modifiers.
-- **Painter / atmosphere preset dropdowns** — one click appends proven style and
-  lighting phrases into the wrap-up box (comma-separated, stackable) — now 12 painter/render styles (adds 8mm Retro Vintage, 100mm Studio Portrait, 16mm Indie Cinema, Polaroid Instant, Photorealistic Raw, 3D Octane Render, 90s Anime Cel, Cyberpunk Digital Concept) and 11 atmosphere/lighting presets (adds Studio Softbox Lighting, Crisp Daylight Sun, Blue Hour Twilight, Moody Rim Light, Neon Cyberpunk Glow, Warm Candlelight, Diffused Foggy Morning).
+- **Camera / era plus atmosphere preset dropdowns** — camera / era picker holds 11 chronological period-authentic formats in strict order from 1800s tintype through 1990s Hi8 plus modern and genre modes, each compact for the 12-token prefix; atmosphere picker holds the 15-token style / quality suffix; both assemble into the 77-token Upscale Box with the 50-token core subject, never into the uncapped Large Prompt Box.
 - **Aspect / amount controls** — Aspect picks the output resolution (512x512
   default, plus 512x768, 768x512, 768x768); Amount picks how many images to
-  generate (1-6, picked from a clickable edge-to-edge 6-slot filmstrip with proportional flex thumbnails at 70px height and bottom clearance above the Debug Inspector).
+  generate on Schnell (1-6, picked from a clickable edge-to-edge 6-slot filmstrip with proportional flex thumbnails at 70px height and bottom clearance above the Debug Inspector, warning-free batch mode); Dev is locked to 1 image to protect ZeroGPU quotas.
+- **Universal count-up timer plus Dev quota tracker** — every run starts a 100ms live timer on the Generate button and status readout; Schnell shows elapsed only with no quota warnings, Dev shows elapsed plus rolling 24h total against a 40-minute daily allowance stored in localStorage with automatic 24h reset, warning style plus one-time confirm when capped.
 - **Quick profiles** — Save to Quick stores the current form in localStorage
   and prints it into a 3-per-row grid (up to 99) of tiles in page colors:
   a card with the style button full-width and a small gear tucked top-right.
@@ -36,7 +36,7 @@ Leaving the wrap-up box empty falls back to single-ended padding (`S + delimiter
   link); one click on a Quick reloads the form and generates immediately;
   Delete History wipes the grid after a two-tap confirm.
 - **Prompt Debug Inspector** — word-token counts for S, delimiter, M, and total,
-  plus a live **boundary-condition warning** (512-token ceiling), **💾 Save
+  plus a live **boundary-condition warning** (1024-token ceiling), **💾 Save
   Image** (timestamped filename, enabled once art exists), and **✂️ Copy
   Prompt**.
 - **"What is This ❔" pip** — in-app modal with the full theorem, seam-mixing and
@@ -55,7 +55,7 @@ Leaving the wrap-up box empty falls back to single-ended padding (`S + delimiter
   localStorage under `padded_hf_token`, masked text type so browsers never offer
   password save or update) and auto-opens with the cursor in the token box
   whenever Dev is picked or Generate is hit without a token; with a saved `hf_...` token, Generate
-  POSTs the final prompt to the Hugging Face FLUX.1-dev router for the selected
+  POSTs the final prompt as a single image to the Black Forest Labs FLUX.1-dev Space gradio endpoint with fal-ai router fallback for the selected
   Aspect and Amount and renders the returned blobs into the existing filmstrip
   and Save Image workflow. A `?` pip beside the token box plus a How to get link
   toggles an inline 2026 steps card with a button opening the HF token settings
@@ -89,7 +89,7 @@ README.md / CASE_STUDY.md / PERCHANCE.md / LICENSE   repo docs (this file first)
 See [CASE_STUDY.md](CASE_STUDY.md) for the full write-up. In short:
 
 **Theorem of Dual-Encoder Asymmetric Attention Isolation.** In hybrid diffusion
-architectures with parallel CLIP L (77-token ceiling) and T5 XXL (512-token
+architectures with parallel CLIP L (77-token ceiling) and T5 XXL (1024-token
 ceiling) encoders, a non-semantic single-byte alternating ASCII delimiter of
 length N between a subject prompt S and a closing modifier M isolates subject
 geometry from environmental rendering while amplifying modifier salience. The
@@ -101,12 +101,12 @@ for maximum recency weighting.
 **Boundary formula:**
 
 ```text
-|S| + |M| + 2N + 1 <= 512
+|S| + |M| + 2N + 1 <= 1024
 ```
 
 with `|S| >= 77` saturating CLIP L with structural geometry and
 `2N + 1 <= 4 * (|S| + |M|)` preserving the semantic signal-to-noise ratio.
-Exceeding 512 truncates M; exceeding the 4-to-1 delimiter ratio saturates cross
+Exceeding 1024 truncates M; exceeding the 4-to-1 delimiter ratio saturates cross
 attention with structural noise (coherence collapse, linear artifacting).
 
 Related techniques: **Cross-Attention Seam Mixing** (adding/stripping seam
@@ -116,7 +116,7 @@ token boundaries for richer textures).
 
 ## Usage
 
-1. Type the subject into **Prompt — Subject S**.
+1. Type the subject into **Prompt — Subject S** (hard-capped at 77 tokens for CLIP-L, live counter underneath trims overflow).
 2. Set **Injector Strength** (N). Watch the spacer preview and token counts.
 3. Optionally type wrap-up text or pick **painter / atmosphere presets** (M).
 4. Pick **Engine** (Flux.1 (Schnell) free on Perchance, or Flux.1 (Dev) with your
@@ -143,8 +143,8 @@ with Save/Clear plus a `?` pip and How to get link toggling a 2026 steps card
 (sign up and verify email, open token settings, Create new token, choose
 Fine-grained with Inference Providers permission, name it, copy `hf_...`); the
 token lives only in localStorage under `padded_hf_token`. With a saved token,
-Generate POSTs the final prompt to the FLUX.1-dev router for the selected Aspect
-width/height and Amount image count, then renders the returned blobs as object
+Generate POSTs the final prompt once to the FLUX.1-dev Space gradio endpoint with fal-ai router fallback for the selected Aspect
+width/height as 1 image, then renders the returned URL into the existing clickable filmstrip and Save workflow. A 24h Dev quota total plus one-time confirm guards the 40-minute ZeroGPU allowance
 URLs into the existing clickable filmstrip and Save Image flow. Opening the file
 directly via `file://` also renders, but ES-module loading of `src/` requires
 HTTP(S) in most browsers, so prefer a local server.

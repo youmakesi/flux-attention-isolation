@@ -3,84 +3,21 @@
   <div class="layout">
     <!-- LEFT -->
     <div class="col-left">
-      <label class="fld-label" for="mainPrompt">Prompt — Subject S</label>
-      <textarea id="mainPrompt" class="prompt-box" rows="4" placeholder="Main subject paragraph..."></textarea>
-
-      <div class="injector-card">
-        <div class="card-title-row">
-          <div class="card-title">Attention Injector (Token Dilution)</div>
-          <button id="theoryPipBtn" class="pip-btn" type="button">What is This ❔</button>
-        </div>
-
-        <div id="theoryPip" class="theory-pip" hidden>
-          <p class="theory-tldr-row"><a href="#" id="tldrLink" class="tldr-link">TL;DR quick start ▸</a></p>
-          <div id="tldrModule" class="tldr-module" hidden>
-            <div class="tldr-title"><span>Quick start</span><a href="#" id="tldrClose" class="tldr-close">close ✕</a></div>
-            <div class="readaloud-row">
-              <span class="readaloud-label" id="readAloudLabel">♿ Read Out Loud 🔈</span>
-              <audio id="tutorialReadAloud" controls preload="none" src="src/audio/tutorial-readout.mp3" aria-labelledby="readAloudLabel"></audio>
-            </div>
-            <ol>
-              <li>Type your subject in Prompt S — one clear sentence.</li>
-              <li>Set Injector Strength N — start at 3, raise for stronger separation.</li>
-              <li>Optional: add atmosphere in Wrap-up M or tap a preset. Empty M keeps single-ended padding.</li>
-              <li>Pick Engine: Flux.1 (Schnell) is free on Perchance, Flux.1 (Dev) uses your HF token on both hosts.</li>
-              <li>Pick Aspect and Amount, then hit Generate Artwork.</li>
-              <li>Remix the seam: erase a few delimiter chars to blend, type them back to isolate, then generate again.</li>
-              <li>Keep Total at or under 512 in the Debug Inspector.</li>
-              <li>Save a keeper with Save to Quick — one click on its tile reloads that exact setup and generates again.</li>
-              <li>Tap a tile's gear to rename it, set its colors, edit its saved prompt, or Backup / Restore / Copy Prompt / Delete it.</li>
-              <li>On static copies without a token you get a Perchance notice plus Copy Final Prompt; picking Dev opens the token box with your cursor in it — save an HF token to generate Dev here. Tap ? or the How to get link for token steps.</li>
-            </ol>
-          </div>
-          <div class="theory-head">Theorem of Dual Encoder Asymmetric Attention Isolation</div>
-          <p>In hybrid diffusion architectures utilizing parallel CLIP L (77 token ceiling) and T5 XXL (512 token ceiling) text encoders, inserting a non semantic, single byte alternating ASCII delimiter sequence of length N between an opening subject prompt S and a closing stylistic modifier M isolates subject geometry from environmental rendering while amplifying modifier salience.</p>
-          <p>Because alternating ASCII pairs such as /\ evade Byte Pair Encoding and SentencePiece merge rules without incurring multi byte UTF 8 fragmentation or semantic training bias, they act as a neutral cross attention buffer that prevents attribute bleeding between S and M while positioning M directly adjacent to the end of sequence marker for maximum recency weighting.</p>
-          <p>Boundary condition: P = S + Delimiter(N) + M must satisfy (S + M + 2N + 1) at or under 512 tokens, where S at or above 77 fully saturates CLIP L with structural subject geometry and (2N + 1) at or under 4 times (S + M) maintains the semantic signal to noise ratio. Exceeding 512 forces T5 XXL to truncate the trailing modifier M; exceeding the four to one delimiter ratio saturates cross attention with structural noise, causing coherence collapse and linear artifacting.</p>
-          <p class="theory-use">How to use: type the subject in Prompt S, set strength N, optionally type atmosphere in Wrap-up M. Blank wrap-up keeps single-ended padding (S + delimiter). Any wrap-up text activates the sandwich (S + delimiter + M) with newline separators.</p>
-          <div class="theory-head">Cross Attention Seam Mixing and Character Ablation</div>
-          <p>Joining two separate prompts around the delimiter turns the middle seam into a live latent space mixer. Incrementally adding or stripping characters at the seam perturbs T5 positional encodings, blending both concepts together or isolating them on demand. Deleting character by character re-cuts subword tokenization boundaries, unlocking denser textures and detail passages beyond standard Flux defaults.</p>
-          <p class="theory-use">Try it: generate once, then erase a few seam characters and generate again to ablate toward raw texture, or type a few characters back in to mix the wrap-up concept forward.</p>
-         <div class="theory-head">Fork Changes — Final Iteration</div>
-          <p>Copy Prompt copies the pure built prompt only (S + delimiter + M, no headers, no JSON), so it pastes cleanly into any image tool with no Perchance curly-brace errors. Backup still saves the full profile (name, colors, S / N / M, aspect, amount, edited-prompt override) as a downloadable text file for Restore. Restore accepts a Backup file or text, or a plain prompt paste — plain text becomes that button's prompt override and keeps its other settings.</p>
-          <p class="theory-use">Use it: Copy Prompt to reuse art elsewhere; Backup to archive or share a style; Restore to load either format back into a tile.</p>
-          <div class="theory-head">Static Copies and Optional HF Token</div>
-          <p>Engine routing: Flux.1 (Schnell) runs free on Perchance with no key. Pick Flux.1 (Dev) in the Engine dropdown on either host to use your Hugging Face token instead. Static copies stay idle on load with no spinner. Without a saved token the image stage shows a Perchance notice with a link that opens the live generator in a new tab, while Generate copies the built prompt. Picking free Schnell on a static copy shows that Perchance link too, since Schnell only runs on Perchance. The token box has a ? pip and a How to get link with 2026 steps; the token stays only in this browser.</p>
-          <p class="theory-use">Use it: Schnell for free, Dev with a token for higher fidelity, same Aspect and Amount controls for both.</p>
-        </div>
-
-        <label class="fld-label small" for="slashLevel">Injector Strength (/\ count):</label>
-        <input id="slashLevel" type="range" min="1" max="20" step="1" value="10" />
-        <div class="ticks">
-          <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span>
-        </div>
-        <div id="levelLabel" class="level-label">Level 10: 200x /\</div>
-
-        <div class="fld-label small" id="spacerPreviewLabel">Appended Token Spacer Preview (200 x /\):</div>
-        <div id="spacerPreview" class="spacer-preview">/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\</div>
-
-        <div class="info-box">
-          <span class="info-icon">ⓘ</span>
-          <span>Level 1 = 20x, Level 2 = 40x … Level 20 = 400x /\ . Neutral ASCII token injection for T5 text encoder padding optimization.</span>
-        </div>
-      </div>
-
-      <label class="fld-label wrap-label" for="wrapUpPrompt">Wrap-up / Atmosphere <span class="opt-tag">optional closing modifier M</span></label>
+      <label class="fld-label" for="mainPrompt">Upscale Box — Core Subject, 50 max</label>
       <div class="preset-row">
         <select id="stylePreset">
-          <option value="">+ Add Painter / Render Style...</option>
-          <option value="heavy impasto oil painting, visible palette knife brushstrokes">Impasto Oil</option>
-          <option value="cinematic 35mm film grain, anamorphic lens flare, moody chiaroscuro">35mm Cinematic</option>
-          <option value="retro 1980s airbrush illustration, chrome highlights, synthwave glow">80s Airbrush</option>
-          <option value="high-contrast monochromatic noir ink wash, dramatic rim lighting">Noir Ink Wash</option>
-          <option value="8mm vintage film, warm Kodachrome grain, light leaks, soft focus, nostalgic analog texture">8mm Retro Vintage</option>
-          <option value="shot on 100mm macro portrait lens, shallow depth of field, crisp facial detail, creamy bokeh">100mm Studio Portrait</option>
-          <option value="16mm celluloid film, natural grain, handheld documentary framing, rich organic shadows">16mm Indie Cinema</option>
-          <option value="vintage Polaroid instant film, soft pastel fade, subtle vignette, analog flash falloff">Polaroid Instant</option>
-          <option value="raw candid photography, natural skin texture, unretouched 50mm lens, authentic color">Photorealistic Raw</option>
-          <option value="3D Octane render, physically based shading, subsurface scattering, global illumination">3D Octane Render</option>
-          <option value="1990s hand-drawn cel animation, crisp ink lineart, retro anime color palette, soft halation">90s Anime Cel</option>
-          <option value="high-detail digital concept art, sharp rim highlights, sleek futuristic hard-surface detail">Cyberpunk Digital Concept</option>
+          <option value="">+ Add Camera / Era...</option>
+          <option value="1800s wet plate collodion tintype photograph of">1800s Wet Plate</option>
+          <option value="1930s flapper era 35mm nitrate cinema film still of">1930s Flapper Era</option>
+          <option value="1950s Kodachrome medium format photograph of">1950s Kodachrome</option>
+          <option value="1970s 35mm Panavision film footage of, retro">1970s Panavision Retro</option>
+          <option value="1990s Hi8 camcorder VHS footage of">1990s Hi8 VHS</option>
+          <option value="modern Sony FX3 full-frame cinema lens footage of">Modern Sony FX3</option>
+          <option value="cyberpunk neon anamorphic cinema still of">Cyberpunk Neon</option>
+          <option value="macabre gothic chiaroscuro 35mm film still of">Macabre Gothic</option>
+          <option value="classic 1940s black-and-white film noir 35mm silver halide still of">Noir Silver Halide</option>
+          <option value="dystopian desaturated IMAX 70mm film frame of">Dystopian IMAX</option>
+          <option value="futuristic sci-fi holographic optical array capture of">Futuristic Holographic</option>
         </select>
         <select id="atmospherePreset">
           <option value="">+ Add Atmosphere / Lighting...</option>
@@ -115,7 +52,71 @@
           <option value="dev">Engine Flux.1 (Dev) HF BYOK</option>
         </select>
       </div>
-      <textarea id="wrapUpPrompt" class="prompt-box wrap-box" rows="2" placeholder="Optional atmosphere / wrap up descriptors..."></textarea>
+      <textarea id="mainPrompt" class="prompt-box" rows="4" placeholder="Prefixes and short subject matter..."></textarea>
+      <div id="subjCount" class="subj-count">0 / 50 core | 0 / 77 upscaled</div>
+
+      <div class="injector-card">
+        <div class="card-title-row">
+          <div class="card-title">Attention Injector (Token Dilution)</div>
+          <button id="theoryPipBtn" class="pip-btn" type="button">What is This ❔</button>
+        </div>
+
+        <div id="theoryPip" class="theory-pip" hidden>
+          <p class="theory-tldr-row"><a href="#" id="tldrLink" class="tldr-link">TL;DR quick start ▸</a></p>
+          <div id="tldrModule" class="tldr-module" hidden>
+            <div class="tldr-title"><span>Quick start</span><a href="#" id="tldrClose" class="tldr-close">close ✕</a></div>
+            <div class="readaloud-row">
+              <span class="readaloud-label" id="readAloudLabel">♿ Read Out Loud 🔈</span>
+              <audio id="tutorialReadAloud" controls preload="none" src="src/audio/tutorial-readout.mp3" aria-labelledby="readAloudLabel"></audio>
+            </div>
+            <ol>
+              <li>Type your subject in Prompt S — one clear sentence, 77 tokens max.</li>
+              <li>Set Injector Strength N — start at 3, raise for stronger separation. Verified sweet spot: Level 34 keeps a full atmospheric tail under the 1024 ceiling.</li>
+              <li>Optional: add atmosphere in Wrap-up M or tap a preset. Empty M keeps single-ended padding.</li>
+              <li>Pick Engine: Flux.1 (Schnell) is free on Perchance, Flux.1 (Dev) uses your HF token on both hosts.</li>
+              <li>Pick Aspect and Amount, then hit Generate Artwork.</li>
+              <li>Remix the seam: erase a few delimiter chars to blend, type them back to isolate, then generate again.</li>
+              <li>Keep Total at or under 1024 in the Debug Inspector — over 1024 turns the warning red and T5 truncates the tail. Clean reference run: 60 upscale plus 680 delimiter plus 265 tail equals 1005 total.</li>
+              <li>Save a keeper with Save to Quick — one click on its tile reloads that exact setup and generates again.</li>
+              <li>Tap a tile's gear to rename it, set its colors, edit its saved prompt, or Backup / Restore / Copy Prompt / Delete it.</li>
+              <li>On static copies without a token you get a Perchance notice plus Copy Final Prompt; picking Dev opens the token box with your cursor in it — save an HF token to generate Dev here. Tap ? or the How to get link for token steps.</li>
+            </ol>
+          </div>
+          <div class="theory-head">Theorem of Dual Encoder Asymmetric Attention Isolation — 3-Stage Pipeline</div>
+          <p>In hybrid diffusion architectures utilizing parallel CLIP L with 77 token ceiling and T5 XXL with 1024 token ceiling, the prompt is built in three stages. Stage 1 is the Upscale Box at 77 max, holding a 50 token core subject plus a 12 token camera era prefix plus a 15 token atmosphere suffix. Stage 2 is the unlocked 1-50x delimiter appendix of slash backslash pairs ending in a literal backslash-n attention isolation seam. Stage 3 is the uncapped Large Prompt Box closing modifier that can run out to 1024 total.</p>
+          <p>Because alternating ASCII pairs such as slash backslash evade Byte Pair Encoding and SentencePiece merge rules without incurring multi byte UTF 8 fragmentation or semantic training bias, they act as a neutral cross attention buffer that prevents attribute bleeding between the Upscale Box and the Large Prompt Box while positioning the Large Prompt Box directly adjacent to the end of sequence marker for maximum recency weighting.</p>
+          <p>Boundary condition: Upscale Box plus delimiter plus Large Prompt Box must stay at or under 1024 total tokens, where the Upscale Box at or under 77 fully feeds CLIP L with clean structural subject geometry and the delimiter isolates T5 XXL cross attention so the Large Prompt Box renders cleanly without bleeding into the core subject. Exceeding 1024 forces T5 XXL to truncate the trailing Large Prompt Box. Exceeding 77 in the Upscale Box forces CLIP L to truncate the core subject and dropdowns.</p>
+          <p class="theory-use">How to use: type the core subject in the Upscale Box with a 50 max core gate, optionally add a camera era prefix and an atmosphere suffix from the dropdowns, set strength 1-50, optionally type atmosphere in the Large Prompt Box. Empty Large Prompt Box keeps single-ended padding with Upscale Box plus delimiter. The Debug Inspector shows Upscale Box red over 77 and warns red only when Total passes 1024. Verified sweet spot on a vintage autumn porch scene: Level 34 with a 265-token tail totals 1005, no red warning, full tail preserved with crisp film grain.</p>
+          <div class="theory-head">Cross Attention Seam Mixing and Character Ablation</div>
+          <p>Joining the Upscale Box and the Large Prompt Box around the delimiter turns the middle seam into a live latent space mixer. The unlocked 1-50x slash backslash appendix ending in a literal backslash-n seam isolates T5 XXL cross attention, so the Large Prompt Box renders cleanly without bleeding into the core subject. Incrementally adding or stripping characters at the seam perturbs T5 positional encodings, blending both concepts together or isolating them on demand. Deleting character by character re-cuts subword tokenization boundaries, unlocking denser textures and detail passages beyond standard Flux defaults.</p>
+          <p class="theory-use">Try it: generate once, then erase a few seam characters to ablate toward raw texture, or type a few characters back in to mix the Large Prompt Box concept forward.</p>
+          <div class="theory-head">Changelog — 3-Stage Pipeline</div>
+          <p>Camera era picker now holds 11 chronological and thematic formats in strict order from 1800s wet plate through 1930s flapper era plus 1950s Kodachrome plus 1970s Panavision retro plus 1990s Hi8 VHS plus modern Sony FX3 plus cyberpunk neon plus macabre gothic plus classic noir plus dystopian IMAX through futuristic holographic optical array capture, routed to a 12 token prefix. Atmosphere picker holds 11 lighting moods routed to a 15 token suffix. Core subject holds a 50 token gate inside the 77 token Upscale Box ceiling. Delimiter is unlocked 1-50x slash backslash ending in a literal backslash-n attention isolation seam. Large Prompt Box is uncapped out to 1024 total.</p>
+          <p class="theory-use">Debrief flow: keep the subject plus dropdowns under 77 so CLIP L stays clean, let the slash backslash backslash-n seam isolate T5 XXL cross attention, then run the Large Prompt Box long for detail without bleeding the core subject. One trailing space after the n keeps the tail readable, so the compiled seam reads slash backslash n space before the tail. Copy Prompt copies the pure built prompt only with no headers and no JSON, so it pastes cleanly into any image tool. Backup still saves the full profile for Restore.</p>
+          <div class="theory-head">Empirical Edge-Case Calibration & Token Ceilings</div>
+          <p>Square aspect 512x512: Level 15 with 300 delimiter tokens near 615 total cleanly isolates the 77-max CLIP-L core subject anchor from the trailing T5-XXL atmospheric paragraph with no bleed. Portrait aspect 512x768: Level 0 with zero delimiter tokens lets long atmospheric paragraphs bleed into and alter subject framing; Level 34 with 680 delimiter tokens near 1005 total achieves optimal vertical composition and subject isolation while staying safely below the 1024-token T5 ceiling; Level 35 and up with 700-plus delimiter tokens at or past 1025 total triggers T5-XXL tail truncation of closing style and atmosphere modifiers.</p>
+          <p class="theory-use">Boundary and escape invariants: always end the delimiter sequence with a single literal backslash plus lowercase n plus trailing ASCII space, so SentencePiece keeps the seam isolated from the first word of the Large Prompt Box with no double-escaping and no raw newline break. The compiled seam reads slash backslash n space directly before the tail.</p>
+          <div class="theory-head">Static Copies and Optional HF Token</div>
+          <p>Engine routing: Flux.1 Schnell runs free on Perchance with no key. Pick Flux.1 Dev in the Engine dropdown on either host to use your Hugging Face token instead. Static copies stay idle on load with no spinner. Without a saved token the image stage shows a Perchance notice with a link that opens the live generator in a new tab, while Generate copies the built prompt. Picking free Schnell on a static copy shows that Perchance link too, since Schnell only runs on Perchance. The token box has a pip and a How to get link with 2026 steps, the token stays only in this browser. Upscale Box plus delimiter plus Large Prompt Box assembly is identical on both engines.</p>
+          <p class="theory-use">Use it: Schnell for free, Dev with a token for higher fidelity, same Aspect and Amount controls for both.</p>
+        </div>
+
+        <label class="fld-label small" for="slashLevel">Injector Strength (/\ count):</label>
+        <input id="slashLevel" type="range" min="1" max="50" step="1" value="34" />
+        <div class="ticks" aria-hidden="true"><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span><span>•</span></div>
+        <div id="levelLabel" class="level-label">Level 10: 200x /\</div>
+
+        <div class="fld-label small" id="spacerPreviewLabel">Appended Token Spacer Preview (200 x /\):</div>
+        <div id="spacerPreview" class="spacer-preview">/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\</div>
+
+        <div class="info-box">
+          <span class="info-icon">ⓘ</span>
+          <span>Level 1 = 20x through Level 50 = 1000x slash backslash pairs ending in a literal backslash-n plus one trailing space. Neutral ASCII token injection for T5 text encoder padding optimization.</span>
+        </div>
+      </div>
+
+      <label class="fld-label wrap-label" for="wrapUpPrompt">Large Prompt Box <span class="opt-tag">uncapped closing modifier M</span></label>
+      <textarea id="wrapUpPrompt" class="prompt-box wrap-box" rows="2" placeholder="Paste Prompt or Write Story..."></textarea>
 
       <label class="toggle-row">
         <span class="switch"><input id="autoAppendToggle" type="checkbox" checked /><span class="track"><span class="knob"></span></span></span>
@@ -123,6 +124,7 @@
       </label>
 
       <button id="generateBtn" class="gen-btn">Generate Artwork</button>
+      <div id="genStatus" class="gen-status" hidden></div>
 
       <details id="hfDetails" class="hf-details" hidden>
         <summary>HF Token for Flux.1 (Dev) (optional)</summary>
@@ -178,13 +180,7 @@
         </div>
       </div>
       <div id="quickMsg" class="quick-msg" hidden></div>
-
-      <div class="final-box">
-        <div class="fld-label small muted">Final Evaluated Prompt Preview</div>
-        <div id="finalPromptPreview" class="final-preview"></div>
-      </div>
     </div>
-
     <!-- RIGHT -->
     <div class="col-right">
      <div class="img-frame">
@@ -200,18 +196,23 @@
      </div>
       <div id="imgStrip" class="img-strip" hidden style="display:none"></div>
       <div class="debug-bar">
-        <div class="debug-title">Prompt Debug Inspector</div>
-        <div class="debug-counts">
-          <span>Subject S: <b id="baseTokens">0 tokens</b></span>
-          <span>Injector Appendix: <b id="injectorTokens">200 tokens</b></span>
-          <span>Wrap-up M: <b id="wrapTokens">0 tokens</b></span>
-          <span>Total: <b id="totalTokens">0 tokens</b></span>
-        </div>
+       <div class="debug-title">Prompt Debug Inspector — 3-Stage Pipeline</div>
+       <div class="debug-counts">
+         <span>Upscale Box 77 max: <b id="baseTokens">0 tokens</b></span>
+         <span>Delimiter Appendix 1-50x: <b id="injectorTokens">200 tokens</b></span>
+         <span>Large Prompt Box uncapped: <b id="wrapTokens">0 tokens</b></span>
+         <span>Total 1024 max: <b id="totalTokens">0 tokens</b></span>
+       </div>
+       <div class="debug-note">Upscale Box feeds CLIP-L and turns red over 77. Total warns red only over 1024.</div>
         <div class="debug-actions">
           <button id="saveImgBtn" type="button" disabled>💾 Save Image</button>
           <button id="copyPromptBtn" type="button">✂️ Copy Prompt</button>
         </div>
         <div id="boundWarn" class="bound-warn" hidden></div>
+      </div>
+      <div class="final-box">
+        <div class="fld-label small muted">Final Evaluated Prompt Preview</div>
+        <div id="finalPromptPreview" class="final-preview"></div>
       </div>
     </div>
   </div>
@@ -272,6 +273,7 @@
   #injectorApp .fld-label.muted { color: #94a3b8; }
   #injectorApp .prompt-box { width: 100%; box-sizing: border-box; background: #0f1f33; border: 1px solid #334155; border-radius: 8px; color: #e2e8f0; padding: 10px 12px; font-size: .92em; line-height: 1.45; resize: vertical; min-height: 88px; }
   #injectorApp .prompt-box:focus { outline: none; border-color: #6366f1; }
+  #injectorApp .subj-count { font-size: .76em; color: #7dd3fc; margin: 4px 0 0; text-align: right; }
   #injectorApp .injector-card { margin-top: 16px; background: #0f2438; border: 1px solid #14b8a6; border-radius: 10px; padding: 14px 14px 12px; box-shadow: 0 0 0 1px rgba(20,184,166,.25), 0 8px 28px rgba(0,0,0,.4); }
   #injectorApp .card-title { font-weight: 700; font-size: .95em; margin-bottom: 0; color: #f1f5f9; }
   #injectorApp .card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
@@ -301,28 +303,58 @@
   #injectorApp .final-preview .tail { color: #fbbf24; }
   #injectorApp .bound-warn { margin-top: 8px; font-size: .74em; line-height: 1.45; color: #fca5a5; background: rgba(127,29,29,.35); border: 1px solid #7f1d1d; border-radius: 6px; padding: 6px 10px; }
   #injectorApp #slashLevel { width: 100%; accent-color: #6366f1; margin: 4px 0 2px; }
-  #injectorApp .ticks { position: relative; height: 16px; margin: 0 8px; padding: 0; font-size: .72em; color: #94a3b8; }
+  #injectorApp .ticks { position: relative; height: 16px; margin: 0 8px; padding: 0; font-size: .60em; color: #94a3b8; }
   #injectorApp .ticks span { position: absolute; top: 0; transform: translateX(-50%); }
-  #injectorApp .ticks span:nth-child(1) { left: 0%; }
-  #injectorApp .ticks span:nth-child(2) { left: 5.26%; }
-  #injectorApp .ticks span:nth-child(3) { left: 10.53%; }
-  #injectorApp .ticks span:nth-child(4) { left: 15.79%; }
-  #injectorApp .ticks span:nth-child(5) { left: 21.05%; }
-  #injectorApp .ticks span:nth-child(6) { left: 26.32%; }
-  #injectorApp .ticks span:nth-child(7) { left: 31.58%; }
-  #injectorApp .ticks span:nth-child(8) { left: 36.84%; }
-  #injectorApp .ticks span:nth-child(9) { left: 42.11%; }
-  #injectorApp .ticks span:nth-child(10) { left: 47.37%; }
-  #injectorApp .ticks span:nth-child(11) { left: 52.63%; }
-  #injectorApp .ticks span:nth-child(12) { left: 57.89%; }
-  #injectorApp .ticks span:nth-child(13) { left: 63.16%; }
-  #injectorApp .ticks span:nth-child(14) { left: 68.42%; }
-  #injectorApp .ticks span:nth-child(15) { left: 73.68%; }
-  #injectorApp .ticks span:nth-child(16) { left: 78.95%; }
-  #injectorApp .ticks span:nth-child(17) { left: 84.21%; }
-  #injectorApp .ticks span:nth-child(18) { left: 89.47%; }
-  #injectorApp .ticks span:nth-child(19) { left: 94.74%; }
-  #injectorApp .ticks span:nth-child(20) { left: 100%; }
+#injectorApp .ticks span:nth-child(1) { left: 0%; }
+  #injectorApp .ticks span:nth-child(2) { left: 2.04%; }
+  #injectorApp .ticks span:nth-child(3) { left: 4.08%; }
+  #injectorApp .ticks span:nth-child(4) { left: 6.12%; }
+  #injectorApp .ticks span:nth-child(5) { left: 8.16%; }
+  #injectorApp .ticks span:nth-child(6) { left: 10.2%; }
+  #injectorApp .ticks span:nth-child(7) { left: 12.24%; }
+  #injectorApp .ticks span:nth-child(8) { left: 14.29%; }
+  #injectorApp .ticks span:nth-child(9) { left: 16.33%; }
+  #injectorApp .ticks span:nth-child(10) { left: 18.37%; }
+  #injectorApp .ticks span:nth-child(11) { left: 20.41%; }
+  #injectorApp .ticks span:nth-child(12) { left: 22.45%; }
+  #injectorApp .ticks span:nth-child(13) { left: 24.49%; }
+  #injectorApp .ticks span:nth-child(14) { left: 26.53%; }
+  #injectorApp .ticks span:nth-child(15) { left: 28.57%; }
+  #injectorApp .ticks span:nth-child(16) { left: 30.61%; }
+  #injectorApp .ticks span:nth-child(17) { left: 32.65%; }
+  #injectorApp .ticks span:nth-child(18) { left: 34.69%; }
+  #injectorApp .ticks span:nth-child(19) { left: 36.73%; }
+  #injectorApp .ticks span:nth-child(20) { left: 38.78%; }
+  #injectorApp .ticks span:nth-child(21) { left: 40.82%; }
+  #injectorApp .ticks span:nth-child(22) { left: 42.86%; }
+  #injectorApp .ticks span:nth-child(23) { left: 44.9%; }
+  #injectorApp .ticks span:nth-child(24) { left: 46.94%; }
+  #injectorApp .ticks span:nth-child(25) { left: 48.98%; }
+  #injectorApp .ticks span:nth-child(26) { left: 51.02%; }
+  #injectorApp .ticks span:nth-child(27) { left: 53.06%; }
+  #injectorApp .ticks span:nth-child(28) { left: 55.1%; }
+  #injectorApp .ticks span:nth-child(29) { left: 57.14%; }
+  #injectorApp .ticks span:nth-child(30) { left: 59.18%; }
+  #injectorApp .ticks span:nth-child(31) { left: 61.22%; }
+  #injectorApp .ticks span:nth-child(32) { left: 63.27%; }
+  #injectorApp .ticks span:nth-child(33) { left: 65.31%; }
+  #injectorApp .ticks span:nth-child(34) { left: 67.35%; }
+  #injectorApp .ticks span:nth-child(35) { left: 69.39%; }
+  #injectorApp .ticks span:nth-child(36) { left: 71.43%; }
+  #injectorApp .ticks span:nth-child(37) { left: 73.47%; }
+  #injectorApp .ticks span:nth-child(38) { left: 75.51%; }
+  #injectorApp .ticks span:nth-child(39) { left: 77.55%; }
+  #injectorApp .ticks span:nth-child(40) { left: 79.59%; }
+  #injectorApp .ticks span:nth-child(41) { left: 81.63%; }
+  #injectorApp .ticks span:nth-child(42) { left: 83.67%; }
+  #injectorApp .ticks span:nth-child(43) { left: 85.71%; }
+  #injectorApp .ticks span:nth-child(44) { left: 87.76%; }
+  #injectorApp .ticks span:nth-child(45) { left: 89.8%; }
+  #injectorApp .ticks span:nth-child(46) { left: 91.84%; }
+  #injectorApp .ticks span:nth-child(47) { left: 93.88%; }
+  #injectorApp .ticks span:nth-child(48) { left: 95.92%; }
+  #injectorApp .ticks span:nth-child(49) { left: 97.96%; }
+  #injectorApp .ticks span:nth-child(50) { left: 100%; }
   #injectorApp .level-label { text-align: center; font-size: .75em; color: #7dd3fc; margin: 2px 0 12px; }
   #injectorApp .spacer-preview { background: #0b1a2c; border: 1px solid #1e3a52; border-radius: 6px; padding: 8px 10px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82em; color: #e2e8f0; overflow-x: auto; white-space: nowrap; }
   #injectorApp .info-box { margin-top: 10px; display: flex; gap: 8px; background: rgba(148,163,184,.12); border: 1px solid rgba(148,163,184,.2); border-radius: 8px; padding: 8px 10px; font-size: .75em; line-height: 1.45; color: #cbd5e1; }
@@ -337,6 +369,8 @@
   #injectorApp .gen-btn { width: 100%; background: linear-gradient(180deg, #6366f1, #4f46e5); color: #fff; border: 1px solid #818cf8; border-radius: 8px; padding: 12px; font-size: .95em; font-weight: 700; cursor: pointer; }
   #injectorApp .gen-btn:hover:not(:disabled) { filter: brightness(1.1); }
   #injectorApp .gen-btn:disabled { opacity: .6; cursor: wait; }
+  #injectorApp .gen-status { margin-top: 8px; font-size: .8em; line-height: 1.5; color: #7dd3fc; background: rgba(15,23,42,.6); border: 1px solid #1e3a52; border-radius: 8px; padding: 8px 10px; }
+  #injectorApp .gen-status.warn { color: #fecaca; background: rgba(127,29,29,.45); border-color: #fca5a5; font-weight: 700; }
   #injectorApp .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; align-items: stretch; }
   #injectorApp .quick-slot { position: relative; display: block; background: #0f2438; border: 1px solid #14b8a6; border-radius: 14px; padding: 26px 10px 10px; box-shadow: 0 0 0 1px rgba(20,184,166,.25), 0 8px 28px rgba(0,0,0,.4); min-width: 0; box-sizing: border-box; overflow: hidden; }
   #injectorApp .quick-slot.no-edit { padding: 10px; }
@@ -411,6 +445,8 @@
   #injectorApp .debug-title { font-size: .82em; font-weight: 600; color: #e2e8f0; margin-bottom: 6px; }
   #injectorApp .debug-counts { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .76em; color: #cbd5e1; }
   #injectorApp .debug-counts b { color: #f1f5f9; }
+  #injectorApp .debug-counts b.over { color: #fca5a5; font-weight: 700; }
+  #injectorApp .debug-note { margin-top: 6px; font-size: .72em; line-height: 1.45; color: #94a3b8; }
   #injectorApp .debug-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   #injectorApp .debug-actions button { flex: 1 1 140px; background: rgba(99,102,241,.15); color: #c7d2fe; border: 1px solid #6366f1; border-radius: 8px; padding: 8px 10px; font-size: .8em; font-weight: 600; cursor: pointer; }
   #injectorApp .debug-actions button:hover:not(:disabled) { background: rgba(99,102,241,.35); color: #fff; }

@@ -2,6 +2,10 @@ import {
   injectorCount,
   injectorAppendix,
   countWords,
+  truncateWords,
+  buildUpscaleBox,
+  CORE_CAP,
+  UPSCALE_CAP,
   escapeHtml,
   buildFinalPrompt,
   appendPresetValue,
@@ -109,6 +113,11 @@ function boot() {
   const hfHelpPip = document.getElementById("hfHelpPip");
   const hfHelpLink = document.getElementById("hfHelpLink");
   const hfHelpCard = document.getElementById("hfHelpCard");
+  const genStatus = document.getElementById("genStatus");
+  const subjCount = document.getElementById("subjCount");
+
+  let upscalePrefix = "";
+  let upscaleSuffix = "";
 
   let currentResolution = aspectPreset.value || "512x512";
   let imageCount = Math.min(Math.max(parseInt(amountPreset.value, 10) || 1, 1), 6);
@@ -130,6 +139,94 @@ function boot() {
     } catch (e) {
       return false;
     }
+  }
+  const DEV_SEC_KEY = "padded_dev_quota_seconds";
+  const DEV_START_KEY = "padded_dev_quota_start";
+  const DEV_CAP_SEC = 2400;
+  const DEV_WINDOW_MS = 86400000;
+  let devOverConfirmed = false;
+  let genTimer = null;
+  let genStart = 0;
+  function fmtClock(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + "m " + (r < 10 ? "0" + r : "" + r) + "s";
+  }
+  function getDevQuota() {
+    let total = 0;
+    let start = 0;
+    try {
+      total = parseFloat(window.localStorage.getItem(DEV_SEC_KEY)) || 0;
+      start = parseInt(window.localStorage.getItem(DEV_START_KEY), 10) || 0;
+    } catch (e) {
+      total = 0;
+      start = 0;
+    }
+    const now = Date.now();
+    if (!start || now - start >= DEV_WINDOW_MS) {
+      total = 0;
+      start = now;
+      try {
+        window.localStorage.setItem(DEV_SEC_KEY, "0");
+        window.localStorage.setItem(DEV_START_KEY, String(start));
+      } catch (e) {}
+    }
+    return { total: total, start: start };
+  }
+  function addDevQuota(elapsed) {
+    const q = getDevQuota();
+    const next = q.total + Math.max(0, Number(elapsed) || 0);
+    try {
+      window.localStorage.setItem(DEV_SEC_KEY, String(next));
+      window.localStorage.setItem(DEV_START_KEY, String(q.start));
+    } catch (e) {}
+    return next;
+  }
+  function setStatus(text, warn) {
+    if (!genStatus) return;
+    genStatus.hidden = false;
+    genStatus.textContent = text;
+    try {
+      if (warn) genStatus.className = "gen-status warn";
+      else genStatus.className = "gen-status";
+    } catch (e) {}
+  }
+  function applyAmountLock() {
+    const isDev = currentEngine() === "dev";
+    try {
+      if (isDev) {
+        amountPreset.value = "1";
+        imageCount = 1;
+        for (let i = 0; i < amountPreset.options.length; i++) {
+          const op = amountPreset.options[i];
+          op.disabled = op.value !== "1";
+        }
+        setStatus("Locked to 1 image on Flux.1 [Dev] to protect Hugging Face ZeroGPU daily quotas and prevent extra inference billing (up to 6 available on Perchance Schnell).", false);
+      } else {
+        for (let j = 0; j < amountPreset.options.length; j++) {
+          amountPreset.options[j].disabled = false;
+        }
+        if (genStatus && genStatus.textContent.indexOf("Locked to 1 image on Flux.1") === 0) {
+          genStatus.hidden = true;
+          genStatus.textContent = "";
+        }
+      }
+    } catch (e) {}
+  }
+  function startGenTimer(fn) {
+    try {
+      if (genTimer) clearInterval(genTimer);
+    } catch (e) {}
+    genStart = performance.now();
+    genTimer = setInterval(fn, 100);
+  }
+  function stopGenTimer() {
+    try {
+      if (genTimer) clearInterval(genTimer);
+    } catch (e) {}
+    genTimer = null;
+    return (performance.now() - genStart) / 1000;
   }
   function parseRes(res) {
     const p = String(res || "512x512").split("x");
@@ -200,10 +297,12 @@ function boot() {
   }
   updateGenerateLabel();
   updateStaticUI();
+  applyAmountLock();
   if (currentEngine() === "dev" && !hfToken) revealHfTokenBox(true);
   if (modelPreset) modelPreset.addEventListener("change", function () {
     updateGenerateLabel();
     updateStaticUI();
+    applyAmountLock();
     if (currentEngine() === "dev" && !getHfToken()) revealHfTokenBox(true);
     refresh();
   });
@@ -230,10 +329,18 @@ function boot() {
   });
 
   function refresh() {
+    if (mainPrompt) {
+      const sv = mainPrompt.value || "";
+      const sp = sv.trim() ? sv.trim().split(/\s+/) : [];
+      if (sp.length > CORE_CAP) {
+        mainPrompt.value = sp.slice(0, CORE_CAP).join(" ");
+      }
+    }
     const level = parseInt(slashLevel.value, 10) || 1;
     const count = injectorCount(level);
     const appendix = injectorAppendix(level);
-    const head = mainPrompt.value || "";
+    const core = mainPrompt.value || "";
+    const head = buildUpscaleBox(upscalePrefix, core, upscaleSuffix);
     const tail = wrapUpPrompt.value || "";
     const auto = autoAppendToggle.checked;
 
@@ -244,6 +351,15 @@ function boot() {
 
     const budget = computeBudget(head, tail, level, auto);
     baseTokensEl.textContent = budget.sTokens + " tokens";
+    try {
+      if (budget.sTokens > 77) baseTokensEl.classList.add("over");
+      else baseTokensEl.classList.remove("over");
+      if (budget.total > 1024) totalTokensEl.classList.add("over");
+      else totalTokensEl.classList.remove("over");
+    } catch (e) {}
+    if (subjCount) {
+      subjCount.textContent = countWords(core) + " / 50 core | " + budget.sTokens + " / 77 upscaled";
+    }
     injectorTokensEl.textContent = budget.injTokens + " tokens";
     wrapTokensEl.textContent = budget.mTokens + " tokens";
     totalTokensEl.textContent = budget.total + " tokens";
@@ -262,7 +378,7 @@ function boot() {
     if (auto)
       html += (html ? "\n" : "") + '<span class="inj">' + escapeHtml(appendix) + "</span>";
     if (tail.trim() !== "")
-      html += (html ? "\n" : "") + '<span class="tail">' + escapeHtml(tail.trim()) + "</span>";
+      html += (html ? (auto ? "" : "\n") : "") + '<span class="tail">' + escapeHtml(tail.trim()) + "</span>";
     finalPromptPreview.innerHTML = html;
 
     return { level, count, appendix, head, tail, finalPrompt };
@@ -276,9 +392,13 @@ function boot() {
   function appendPreset(selectEl) {
     const phrase = selectEl.value;
     if (!phrase) return;
-    wrapUpPrompt.value = appendPresetValue(wrapUpPrompt.value, phrase);
+    if (selectEl === stylePreset) {
+      upscalePrefix = truncateWords(appendPresetValue(upscalePrefix, phrase), 12);
+    } else {
+      upscaleSuffix = truncateWords(appendPresetValue(upscaleSuffix, phrase), 15);
+    }
     selectEl.selectedIndex = 0;
-    wrapUpPrompt.dispatchEvent(new Event("input"));
+    refresh();
   }
   stylePreset.addEventListener("change", function () {
     appendPreset(stylePreset);
@@ -291,6 +411,12 @@ function boot() {
     refresh();
   });
   amountPreset.addEventListener("change", function () {
+    if (currentEngine() === "dev") {
+      amountPreset.value = "1";
+      imageCount = 1;
+      applyAmountLock();
+      return;
+    }
     imageCount = Math.min(Math.max(parseInt(amountPreset.value, 10) || 1, 1), 6);
   });
   theoryPipBtn.addEventListener("click", function () {
@@ -340,6 +466,8 @@ function boot() {
   function readProfile() {
     return {
       s: mainPrompt.value || "",
+      prefix: upscalePrefix || "",
+      suffix: upscaleSuffix || "",
       level: parseInt(slashLevel.value, 10) || 1,
       tail: wrapUpPrompt.value || "",
       auto: autoAppendToggle.checked,
@@ -350,6 +478,8 @@ function boot() {
 
   function applyProfile(p) {
     mainPrompt.value = (p && p.s) || "";
+    upscalePrefix = truncateWords((p && p.prefix) || "", 12);
+    upscaleSuffix = truncateWords((p && p.suffix) || "", 15);
     slashLevel.value = String((p && p.level) || 1);
     wrapUpPrompt.value = (p && p.tail) || "";
     autoAppendToggle.checked = !p || p.auto !== false;
@@ -368,6 +498,8 @@ function boot() {
   function slotProfile(p) {
     const d = {
       s: (p && p.s) || "",
+      prefix: (p && p.prefix) || "",
+      suffix: (p && p.suffix) || "",
       level: (p && p.level) || 1,
       tail: (p && p.tail) || "",
       auto: !p || p.auto !== false,
@@ -380,7 +512,7 @@ function boot() {
 
   function quickDefaultPrompt(p) {
     const d = slotProfile(p);
-    return buildFinalPrompt(d.s, d.tail, d.level, d.auto);
+    return buildFinalPrompt(buildUpscaleBox(d.prefix, d.s, d.suffix), d.tail, d.level, d.auto);
   }
 
   function quickEffectivePrompt(p) {
@@ -407,6 +539,8 @@ function boot() {
         return {
           profile: {
             s: typeof d.s === "string" ? d.s : "",
+            prefix: typeof d.prefix === "string" ? d.prefix : "",
+            suffix: typeof d.suffix === "string" ? d.suffix : "",
             level: parseInt(d.level, 10) || 1,
             tail: typeof d.tail === "string" ? d.tail : "",
             auto: d.auto !== false,
@@ -437,6 +571,8 @@ function boot() {
         if (d && typeof d === "object") {
           profile = {
             s: typeof d.s === "string" ? d.s : "",
+            prefix: typeof d.prefix === "string" ? d.prefix : "",
+            suffix: typeof d.suffix === "string" ? d.suffix : "",
             level: parseInt(d.level, 10) || 1,
             tail: typeof d.tail === "string" ? d.tail : "",
             auto: d.auto !== false,
@@ -564,6 +700,8 @@ function boot() {
     if (!p) return;
     if (typeof p.final === "string" && p.final !== "") {
       mainPrompt.value = p.final;
+      upscalePrefix = "";
+      upscaleSuffix = "";
       wrapUpPrompt.value = "";
       autoAppendToggle.checked = false;
       aspectPreset.value = p.resolution || "512x512";
@@ -635,6 +773,8 @@ function boot() {
       return true;
     }
     p.s = typeof d.s === "string" ? d.s : "";
+    p.prefix = typeof d.prefix === "string" ? d.prefix : "";
+    p.suffix = typeof d.suffix === "string" ? d.suffix : "";
     p.level = parseInt(d.level, 10) || 1;
     p.tail = typeof d.tail === "string" ? d.tail : "";
     p.auto = d.auto !== false;
@@ -970,38 +1110,189 @@ function boot() {
         revealHfTokenBox(true);
         return copied;
       }
+      const quotaPre = getDevQuota();
+      if (quotaPre.total >= DEV_CAP_SEC) {
+        setStatus("Warning: 40-minute daily ZeroGPU allowance reached (" + fmtClock(quotaPre.total) + " logged). Further Hugging Face Pro runs may trigger pay-as-you-go billing ($1 per 10 extra mins).", true);
+        if (!devOverConfirmed) {
+          devOverConfirmed = true;
+          const goOn = confirm("24h Dev quota exceeded (" + fmtClock(quotaPre.total) + " logged). Continue with Dev anyway? Cancel switches back to Perchance Schnell.");
+          if (!goOn) {
+            try {
+              modelPreset.value = "schnell";
+            } catch (e) {}
+            updateGenerateLabel();
+            updateStaticUI();
+            applyAmountLock();
+            refresh();
+            return false;
+          }
+        }
+      }
+      applyAmountLock();
       const r = refresh();
       const finalPrompt = r.finalPrompt;
       if (!finalPrompt.trim()) {
         alert("Type a prompt first.");
         return;
       }
-      const total = Math.min(Math.max(imageCount || 1, 1), 6);
+      try {
+        window.__lastFinalPrompt = finalPrompt;
+        console.log("[injector] raw finalPrompt (" + finalPrompt.length + " chars, " + ((finalPrompt.match(/\\/g) || []).length) + " backslashes):");
+        console.log(finalPrompt);
+        console.log("[injector] JSON:", JSON.stringify(finalPrompt));
+      } catch (e9) {}
+      const total = 1;
       const made = [];
       generateBtn.disabled = true;
       generateBtn.textContent = "Generating…";
       imgLoading.hidden = false;
       imgLoading.style.display = "flex";
+      let devElapsed = 0;
+      const quotaBase = getDevQuota().total;
+      startGenTimer(function () {
+        const el = (performance.now() - genStart) / 1000;
+        const shown = quotaBase + el;
+        const live = "Generating Dev... " + el.toFixed(1) + "s | 24h Dev: " + fmtClock(shown) + " / 40m 00s";
+        generateBtn.textContent = live;
+        imgLoadingText.textContent = live;
+        setStatus(live, shown >= DEV_CAP_SEC);
+      });
       try {
         const res = parseRes(currentResolution);
-        for (let k = 0; k < total; k++) {
-          imgLoadingText.textContent = total > 1 ? "Generating image " + (k + 1) + "/" + total + "…" : "Generating…";
-          const resp = await fetch("https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-dev", {
+        const w = res.w;
+        const h = res.h;
+        const spaceBase = "https://black-forest-labs-flux-1-dev.hf.space/gradio_api/call/infer";
+
+        const fallbackUrl = "https://router.huggingface.co/fal-ai/fal-ai/flux/dev";
+        const hasHfToken = !!(hfToken && String(hfToken).indexOf("hf_") === 0);
+        const hasAnyToken = !!(hfToken && String(hfToken).trim() !== "");
+        const authOrJsonHeaders = function () {
+          const hdrs = { "Content-Type": "application/json" };
+          if (hfToken) hdrs.Authorization = "Bearer " + hfToken;
+          return hdrs;
+        };
+        const resolveSpaceFileUrl = function (u) {
+          if (!u) return null;
+          if (/^https?:\/\//i.test(u)) return u;
+          if (u.indexOf("data:") === 0) return u;
+          if (u.charAt(0) === "/") return "https://black-forest-labs-flux-1-dev.hf.space" + u;
+          return "https://black-forest-labs-flux-1-dev.hf.space/" + u;
+        };
+        const extractCompleteImageUrl = function (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            const stack = [parsed];
+            while (stack.length) {
+              const cur = stack.pop();
+              if (typeof cur === "string") continue;
+              if (Array.isArray(cur)) {
+                for (let si = cur.length - 1; si >= 0; si--) stack.push(cur[si]);
+              } else if (cur && typeof cur === "object") {
+                if (typeof cur.url === "string" && cur.url) return cur.url;
+                for (const kk in cur) {
+                  if (Object.prototype.hasOwnProperty.call(cur, kk)) stack.push(cur[kk]);
+                }
+              }
+            }
+            const flat = JSON.stringify(parsed);
+            const m = flat.match(/https?:\/\/[^\s"'\\]+/);
+            if (m) return m[0];
+          } catch (e0) {
+            try {
+              const m2 = String(raw).match(/https?:\/\/[^\s"'\\]+/);
+              if (m2) return m2[0];
+            } catch (e1) {}
+          }
+          return null;
+        };
+        const generateViaSpace = async function (promptText) {
+          const postResp = await fetch(spaceBase, {
             method: "POST",
-            headers: { Authorization: "Bearer " + hfToken, "Content-Type": "application/json" },
-            body: JSON.stringify({ inputs: finalPrompt, parameters: { width: res.w, height: res.h } })
+            headers: authOrJsonHeaders(),
+            body: JSON.stringify({ data: [promptText, 0, true, w, h, 3.5, 28] })
+          });
+          if (!postResp.ok) {
+            let t = "";
+            try { t = await postResp.text(); } catch (e2) {}
+            throw new Error(t ? t.slice(0, 200) : "Space request failed: " + postResp.status);
+          }
+          let event_id = "";
+          try {
+            const j = await postResp.json();
+            event_id = (j && (j.event_id || j.eventId)) || "";
+          } catch (e3) {
+            throw new Error("Space returned invalid JSON");
+          }
+          if (!event_id) throw new Error("Space did not return event_id");
+          const sseResp = await fetch(spaceBase + "/" + event_id, {
+            headers: hfToken ? { Authorization: "Bearer " + hfToken, Accept: "text/event-stream" } : { Accept: "text/event-stream" }
+          });
+          if (!sseResp.ok) {
+            let t2 = "";
+            try { t2 = await sseResp.text(); } catch (e4) {}
+            throw new Error(t2 ? t2.slice(0, 200) : "Space result failed: " + sseResp.status);
+          }
+          const sseText = await sseResp.text();
+          const lines = sseText.split(/\r?\n/);
+          let curEvent = "";
+          for (let li = 0; li < lines.length; li++) {
+            const line = lines[li];
+            if (line.indexOf("event:") === 0) {
+              curEvent = line.slice(6).trim();
+            } else if (line.indexOf("data:") === 0) {
+              const payload = line.slice(5).trim();
+              if (!payload || payload === "[DONE]") continue;
+              if (curEvent === "complete") {
+                const found = extractCompleteImageUrl(payload);
+                if (found) return resolveSpaceFileUrl(found);
+              }
+            }
+          }
+          for (let ri = lines.length - 1; ri >= 0; ri--) {
+            if (lines[ri].indexOf("data:") === 0) {
+              const payload2 = lines[ri].slice(5).trim();
+              if (!payload2 || payload2 === "[DONE]") continue;
+              const found2 = extractCompleteImageUrl(payload2);
+              if (found2) return resolveSpaceFileUrl(found2);
+            }
+          }
+          throw new Error("Space returned no image (queue limit?)");
+        };
+        const generateViaFallback = async function (promptText) {
+          const resp = await fetch(fallbackUrl, {
+            method: "POST",
+            headers: authOrJsonHeaders(),
+            body: JSON.stringify({ prompt: promptText, image_size: { width: w, height: h }, enable_safety_checker: false })
           });
           if (!resp.ok) {
-            let msg = "HF request failed: " + resp.status;
+            let msg = "Fallback request failed: " + resp.status;
             try {
-              const t = await resp.text();
-              if (t) msg = t.slice(0, 200);
-            } catch (e2) {
+              const t3 = await resp.text();
+              if (t3) msg = t3.slice(0, 200);
+            } catch (e5) {
             }
             throw new Error(msg);
           }
-          const blob = await resp.blob();
-          const url = URL.createObjectURL(blob);
+          const out = await resp.json();
+          const first = out && out.images && out.images[0];
+          const fromUrl = first && (first.url || (typeof first === "string" ? first : null));
+          const imageUrl = fromUrl || (out && out.images && out.images[0] && out.images[0].url);
+          if (!imageUrl) throw new Error("Fallback returned no image");
+          return imageUrl;
+        };
+        for (let k = 0; k < total; k++) {
+          imgLoadingText.textContent = total > 1 ? "Generating image " + (k + 1) + "/" + total + "…" : "Generating…";
+          let url = null;
+          try {
+            url = await generateViaSpace(finalPrompt);
+          } catch (spaceErr) {
+            console.warn("Space generate failed, trying fallback", spaceErr);
+            if (hasHfToken || hasAnyToken) {
+              url = await generateViaFallback(finalPrompt);
+            } else {
+              throw spaceErr;
+            }
+          }
           if (url) made.push(url);
         }
         if (made.length) {
@@ -1009,13 +1300,21 @@ function boot() {
           showMade(made[0]);
         }
       } catch (e) {
-        console.warn("HF generate failed", e);
         alert("Generation failed: " + (e && e.message ? e.message : e));
       } finally {
+        try {
+          devElapsed = stopGenTimer();
+          const logged = addDevQuota(devElapsed);
+          if (logged >= DEV_CAP_SEC) {
+            setStatus("Warning: 40-minute daily ZeroGPU allowance reached (" + fmtClock(logged) + " logged). Further Hugging Face Pro runs may trigger pay-as-you-go billing ($1 per 10 extra mins).", true);
+          } else {
+            setStatus("Last Dev run: " + devElapsed.toFixed(1) + "s | 24h Logged: " + fmtClock(logged) + " / 40m 00s", false);
+          }
+        } catch (e7) {}
         imgLoading.hidden = true;
         imgLoading.style.display = "none";
         generateBtn.disabled = false;
-        updateGenerateLabel();
+        generateBtn.textContent = "Generate Artwork";
       }
       return;
     }
@@ -1026,16 +1325,28 @@ function boot() {
       alert("Type a prompt first.");
       return;
     }
+    try {
+      window.__lastFinalPrompt = finalPrompt;
+      console.log("[injector] raw finalPrompt (" + finalPrompt.length + " chars, " + ((finalPrompt.match(/\\/g) || []).length) + " backslashes):");
+      console.log(finalPrompt);
+      console.log("[injector] JSON:", JSON.stringify(finalPrompt));
+    } catch (e9b) {}
     const total = Math.min(Math.max(imageCount || 1, 1), 6);
     const made = [];
     generateBtn.disabled = true;
     generateBtn.textContent = "Generating…";
     imgLoading.hidden = false;
     imgLoading.style.display = "flex";
+    let schnellElapsed = 0;
+    startGenTimer(function () {
+      const el = (performance.now() - genStart) / 1000;
+      const liveS = "Generating Schnell (" + total + " images)... " + el.toFixed(1) + "s";
+      generateBtn.textContent = liveS;
+      setStatus(liveS, false);
+      imgLoadingText.textContent = liveS;
+    });
     try {
       for (let k = 0; k < total; k++) {
-        imgLoadingText.textContent =
-          total > 1 ? "Generating image " + (k + 1) + "/" + total + "…" : "Generating… (10–40s)";
         const result = await root.generateImage(finalPrompt, { resolution: currentResolution });
         const url = (result && (result.dataUrl || result.url)) || null;
         if (url) made.push(url);
@@ -1050,13 +1361,16 @@ function boot() {
         showMade(made[0]);
       }
     } catch (e) {
-      console.warn("generateImage failed", e);
       if (!made.length) alert("Generation failed: " + (e && e.message ? e.message : e));
       else {
         renderStrip(made);
         showMade(made[0]);
       }
     } finally {
+      try {
+        schnellElapsed = stopGenTimer();
+        setStatus("Schnell finished " + total + " images in " + schnellElapsed.toFixed(1) + "s", false);
+      } catch (e8) {}
       imgLoading.hidden = true;
       imgLoading.style.display = "none";
       generateBtn.disabled = false;

@@ -4,7 +4,7 @@ image = {import:text-to-image-plugin}
 $meta
   title = Padded /\ Injection
   shortTitle = Padded /\ Injection
-  description = Type subject, dial injector strength 1-20, optionally add wrap-up optimization.
+  description = Type subject, dial injector strength 1-50, optionally add wrap-up optimization.
   image = https://user.uploads.dev/file/c93d8c0e48b46c16eee5919d14c4f434.jpg
   icon = https://user.uploads.dev/file/e3928f89d882a43591c911dc330e2671.jpg
   header
