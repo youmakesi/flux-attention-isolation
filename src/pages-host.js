@@ -10,7 +10,7 @@ import {
   buildFinalPrompt,
   appendPresetValue,
   computeBudget,
-} from "./attention-injector.js";
+} from "./attention-injector.js?v=2";
 
 export const isStaticHost =
   typeof window !== "undefined" &&
